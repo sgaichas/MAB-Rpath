@@ -6,6 +6,7 @@
 ##
 ## Author: Brandon Beltz
 ## edited by: M.T. Grezlik
+## and Sarah Gaichas 
 ##
 ## Date Created: 2021-06-15
 ##
@@ -99,7 +100,8 @@ total.biomass<-merge(swept,spp[,list(SVSPP,RPATH,SCINAME,Fall.q)], by = 'SVSPP')
 #MAB.strat.area<-strat.area[STRATUM %in% MAB.strata,sum(Area)]
 
 ## Convert to b/a in mt/km^2
-total.biomass <- total.biomass[, biomass.t_area :=(tot.biomass*.001)/(Fall.q*MAB.area)]
+setDT(total.biomass)
+total.biomass <- total.biomass[, biomass.t_area := (tot.biomass*.001)/(Fall.q*MAB.area)]
 
 #Sum by RPATH names
 #SW added
