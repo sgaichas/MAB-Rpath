@@ -1,0 +1,57 @@
+---
+title: "Balancing rationale 2026"
+author: "Sarah Gaichas"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(here)
+library(data.table)
+library(Rpath)
+```
+
+This documents the balancing process for the MAB Rpath model used for MAFMC indicators work.
+
+First the model fisheries inputs were updated to include the newly recalibrated MRIP recreational landings estimates and to correct issues with the original commercial data. See [Simulation Setup for Rpath](https://mafmc.github.io/indicators-project-docs/SimSetup.html#2_Rpath) and [MRIP updates](https://mafmc.github.io/indicators-project-docs/MRIPdat.html) for details. In addition, the menhaden catch and biomass data were updated using ecodata and the menhaden assessment as sources. 
+
+A few bugs involving the naming of the HMS fishery and NA dropping in scripts were corrected. 
+
+Changing the fishery inputs requires rebalancing the model. 
+
+The script MAB_Rpath_2026.R in this repository documents the model build. I am saving interim steps.
+
+Adding new commercial and recreational fishery data makes the initial unbalanced model, now saved under outputs as unbalanced_MAB_Rpath_2026.Rdata. 
+
+In this model there are 24 unbalanced groups:
+
+      RiverHerring        AtlMackerel         AtlScallop       BlackSeaBass           Bluefish     GelZooplankton 
+       LittleSkate       Mesopelagics          OceanPout        Odontocetes   OtherCephalopods     OtherDemersals 
+     OtherPelagics       OtherShrimps               Scup             Sharks         SilverHake       SmFlatfishes 
+    SummerFlounder           Weakfish         Windowpane     WinterFlounder        WinterSkate        AtlMenhaden 
+
+The first step top-down balances the data poor aggregate groups because we are unlikely to get better biomass data for them, and they are not central to the model: OtherPelagics, OtherCephalopods, OtherDemersals, OtherShrimps, SmFlatfishes, and Mesopelagics. I have retained the same EEs for top down balance as in the original model, which vary by group ranging from 0.85 to 0.95.
+
+After top down balancing those groups, there are 20 unbalanced groups. Top down balancing the groups above caused Micronecton and Fourspot to go out of balance. 
+
+    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish         Fourspot   GelZooplankton
+     LittleSkate      Micronekton        OceanPout      Odontocetes             Scup           Sharks       SilverHake
+  SummerFlounder         Weakfish       Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
+
+The original model corrected the side effects on Micronecton and Fourspot by increasing the biomass of each by 20% and 50%. These are data poor groups but smaller adjustments may suffice. 
+
+10% increases get their EEs into the 95% or less range so we'll start there.
+
+This leaves 18 groups:
+
+    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   GelZooplankton      LittleSkate
+       OceanPout      Odontocetes             Scup           Sharks       SilverHake   SummerFlounder         Weakfish       Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
+
+Increases in the original model to summer flounder and scup took them well above what the assessment B was. It would be nice not to have to do this.
+
+The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
+
+
+

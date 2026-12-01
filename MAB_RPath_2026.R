@@ -164,10 +164,12 @@ rec_catch[55:66]<-NA
 MAB.rpath.params$model[,"Recreational":=rec_catch]
 #MAB.rpath.params[["model"]][["Recreational"]][51:61] <-NA
 
-#Manually add menhaden catch (SW)
+#Manually add menhaden catch (SW, modified by SKG)
 ## update: 1980 est Mid catch (including Chesapeake) 300,000 t/111886 km = 2.6813
+## better update: MAB ecodata Other managed planktivore landings
+## 1980-1985 mean is 259,637 t/ 111886 km = 2.3205 t/sq km.
 #purse_catch<-c(rep(0,52),0.35,0,rep(NA,12))
-purse_catch<-c(rep(0,52),2.68,0,rep(NA,12))
+purse_catch<-c(rep(0,52),2.32,0,rep(NA,12))
 MAB.rpath.params$model[,"PurseSeine":=purse_catch]
 
 #add discards
@@ -255,12 +257,18 @@ source(here("Sarah_R/redo_copes_start.R"))
 MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
 MAB.rpath
 
+save(MAB.rpath, file = "outputs/unbalanced_MAB_Rpath_2026.RData")
+
+load("outputs/unbalanced_MAB_Rpath_2026.RData")
+
 # Balancing changes -------------------
 ## Biomass changes ---------------------------------------------------------
 
 ## SKG: Keep previous balancing assumptions for most groups
 #  maintain top down balance for data poor "Other" groups
 #  But scale MAFMC species biomass to assessment levels
+
+############## Top Down Balances ##########################
 
 ### OtherPelagics -----------------------------------------------------------
 ## Increase biomass by 200x (Lucey, Link, Buccheister et al.)
@@ -280,17 +288,6 @@ MAB.rpath.params$model[Group == 'OtherPelagics', EE := 0.85]
 MAB.rpath.params$model[Group == 'OtherCephalopods', Biomass := NA]
 MAB.rpath.params$model[Group == 'OtherCephalopods', EE := 0.85]
 
-### SpinyDogfish --------------------CHANGED SKG--------------------------------
-## Decrease biomass by 0.7x (Lucey, Buccheister et al.)
-# MAB.rpath.params$model$Biomass[43]<-MAB.rpath.params$model$Biomass[43]*0.7
-## SKG: Lets scale up the discards here first.
-# 1980-1985 discards were 2-3 times landings, lets call it 2.5
-# will do for both LG and SM Mesh
-# MAB.rpath.params$model[Group == 'SpinyDogfish', Biomass := Biomass * 0.7]
-MAB.rpath.params$model[Group == 'SpinyDogfish', `LG Mesh.disc` := `LG Mesh` * 2.5]
-MAB.rpath.params$model[Group == 'SpinyDogfish', `SM Mesh.disc` := `SM Mesh` * 2.5]
-
-
 ### OtherDemersals ----------------------------------------------------------
 ## Increase biomass by 200x
 #MAB.rpath.params$model$Biomass[28]<-MAB.rpath.params$model$Biomass[28]*200
@@ -299,16 +296,6 @@ MAB.rpath.params$model[Group == 'SpinyDogfish', `SM Mesh.disc` := `SM Mesh` * 2.
 # MAB.rpath.params$model$EE[28]<-0.9
 MAB.rpath.params$model[Group == 'OtherDemersals', Biomass := NA]
 MAB.rpath.params$model[Group == 'OtherDemersals', EE := 0.9]
-
-### Sharks -----------------------------------------------------------------
-## Increase biomass by 3.15x
-# MAB.rpath.params$model$Biomass[36]<-MAB.rpath.params$model$Biomass[36]*3.15
-MAB.rpath.params$model[Group == 'Sharks', Biomass := Biomass * 3.15]
-
-### BlackSeaBass -------------------CHANGED SKG-----------------------------
-## Increase biomass by 7.5x 
-# MAB.rpath.params$model$Biomass[8]<-MAB.rpath.params$model$Biomass[8]*7.5
-#MAB.rpath.params$model[Group == 'BlackSeaBass', Biomass := Biomass * 7.5]
 
 ### OtherShrimps ------------------------------------------------------------
 ## Increase biomass by 220x (Buccheister et al., EMAX; Prebal diagnostics)
@@ -319,11 +306,6 @@ MAB.rpath.params$model[Group == 'Sharks', Biomass := Biomass * 3.15]
 MAB.rpath.params$model[Group == 'OtherShrimps', Biomass := NA]
 MAB.rpath.params$model[Group == 'OtherShrimps', EE := 0.85]
 
-### Bluefish ------------------------CHANGED SKG---------------------------
-## Increase biomass by 4x
-# MAB.rpath.params$model$Biomass[9]<-MAB.rpath.params$model$Biomass[9]*4
-#MAB.rpath.params$model[Group == 'Bluefish', Biomass := Biomass * 4]
-
 ### SmFlatfishes -----------------------------------------------------------
 ## Increase biomass by 25
 #MAB.rpath.params$model$Biomass[39]<-MAB.rpath.params$model$Biomass[39]*25
@@ -333,20 +315,49 @@ MAB.rpath.params$model[Group == 'OtherShrimps', EE := 0.85]
 MAB.rpath.params$model[Group == 'SmFlatfishes', Biomass := NA]
 MAB.rpath.params$model[Group == 'SmFlatfishes', EE := 0.85]
 
-### AtlMackerel ----------------------CHANGED SKG--------------------------
-## Increase biomass by 16x (Lucey, Buccheister et al.)
-# MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
-#MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
+
+### Mesopelagics -----------------------------------------------------------
+## Increase biomass by 2.5x (Prebal diagnostics)
+#MAB.rpath.params$model$Biomass[22]<-MAB.rpath.params$model$Biomass[22]*2.5
+#OR set EE to 0.95
+# MAB.rpath.params$model$Biomass[22]<-NA
+# MAB.rpath.params$model$EE[22]<-0.95
+MAB.rpath.params$model[Group == 'Mesopelagics', Biomass := NA]
+MAB.rpath.params$model[Group == 'Mesopelagics', EE := 0.95]
+
+
+## Run model
+MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+MAB.rpath
+
+save(MAB.rpath, file = "outputs/topdownonly_MAB_Rpath_2026.RData")
+
+
+############## B increases ###########################
+
+
+# ### Micronekton ---------SKG CHANGED------------------------------------------
+# this was a side effect of top down balancing Other groups above
+# #Increase Micronekton biomass slightly
+# MAB.rpath.params$model[Group=="Micronekton",Biomass := Biomass*1.2]
+MAB.rpath.params$model[Group=="Micronekton",Biomass := Biomass*1.1]
+
+### Fourspot ---------------SKG CHANGED-----------------------------------------
+## Increase biomass by 1.5x (Lucey)
+# this was a side effect of top down balancing Other groups above
+# MAB.rpath.params$model$Biomass[12]<-MAB.rpath.params$model$Biomass[12]*1.5
+# MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.5]
+MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.1]
+
+### Sharks -----------------------------------------------------------------
+## Increase biomass by 3.15x
+# MAB.rpath.params$model$Biomass[36]<-MAB.rpath.params$model$Biomass[36]*3.15
+MAB.rpath.params$model[Group == 'Sharks', Biomass := Biomass * 3.15]
 
 ### GelZooplankton ---------------------------------------------------------
 ## Increase biomass by 2x (Prebal diagnostics)
 # MAB.rpath.params$model$Biomass[13]<-MAB.rpath.params$model$Biomass[13]*2
 MAB.rpath.params$model[Group == 'GelZooplankton', Biomass := Biomass * 2]
-
-### SummerFlounder ---------------------------------------------------------
-## Increase biomass by 2.75x (In line with assessment value)
-# MAB.rpath.params$model$Biomass[44]<-MAB.rpath.params$model$Biomass[44]*2.75
-MAB.rpath.params$model[Group == 'SummerFlounder', Biomass := Biomass * 2.75]
 
 ### OceanPout --------------------------------------------------------------
 ## Increase biomass by 5x 
@@ -363,52 +374,23 @@ MAB.rpath.params$model[Group == 'WinterSkate', Biomass := Biomass * 3]
 # MAB.rpath.params$model$Biomass[46]<-MAB.rpath.params$model$Biomass[46]*3
 MAB.rpath.params$model[Group == 'Windowpane', Biomass := Biomass * 3]
 
-### SmPelagics -------------------------------------------------------------
-## Increase biomass by 18x (Buchheister)
-#MAB.rpath.params$model$Biomass[41]<-MAB.rpath.params$model$Biomass[41]*18
-#OR set EE to 0.85 like Sean
-# MAB.rpath.params$model$Biomass[41]<-NA
-# MAB.rpath.params$model$EE[41]<-0.9
-MAB.rpath.params$model[Group == 'SmPelagics', Biomass := NA]
-MAB.rpath.params$model[Group == 'SmPelagics', EE := 0.9]
 
 ### LittleSkate ------------------------------------------------------------
 ## Increase biomass by 2x (Lucey)
 # MAB.rpath.params$model$Biomass[18]<-MAB.rpath.params$model$Biomass[18]*2
 MAB.rpath.params$model[Group == 'LittleSkate', Biomass := Biomass * 2]
 
-### Scup ---------------------------CHANGED SKG--------------------------
-## Increase biomass by 5x (Lucey)
-# MAB.rpath.params$model$Biomass[34]<-MAB.rpath.params$model$Biomass[34]*4
-#MAB.rpath.params$model[Group == 'Scup', Biomass := Biomass * 4]
-
 ### WinterFlounder ---------------------------------------------------------
 ## Increase biomass by 2x (Lucey)
 # MAB.rpath.params$model$Biomass[47]<-MAB.rpath.params$model$Biomass[47]*2
 MAB.rpath.params$model[Group == 'WinterFlounder', Biomass := Biomass * 2]
 
-### Mesopelagics -----------------------------------------------------------
-## Increase biomass by 2.5x (Prebal diagnostics)
-#MAB.rpath.params$model$Biomass[22]<-MAB.rpath.params$model$Biomass[22]*2.5
-#OR set EE to 0.95
-# MAB.rpath.params$model$Biomass[22]<-NA
-# MAB.rpath.params$model$EE[22]<-0.95
-MAB.rpath.params$model[Group == 'Mesopelagics', Biomass := NA]
-MAB.rpath.params$model[Group == 'Mesopelagics', EE := 0.95]
 
 ### AtlScallop -------------------------------------------------------------
 ## Increase biomass by 3.5x (Lucey)
 # MAB.rpath.params$model$Biomass[5]<-MAB.rpath.params$model$Biomass[5]*3.5
 MAB.rpath.params$model[Group == 'AtlScallop', Biomass := Biomass * 3.5]
 
-### OtherSkates ------------------------------------------------------------
-## Increase biomass by 1.7x
-#MAB.rpath.params$model$Biomass[31]<-MAB.rpath.params$model$Biomass[31]*1.7
-#Or set EE to 0.85 like Sean
-# MAB.rpath.params$model$Biomass[31]<-NA
-# MAB.rpath.params$model$EE[31]<-0.85
-MAB.rpath.params$model[Group == 'OtherSkates', Biomass := NA]
-MAB.rpath.params$model[Group == 'OtherSkates', EE := 0.85]
 
 ### Odontocetes ------------------------------------------------------------
 ## Increase biomass by 1.5x (Lucey)
@@ -420,46 +402,101 @@ MAB.rpath.params$model[Group == 'Odontocetes', Biomass := Biomass * 1.5]
 # MAB.rpath.params$model$Biomass[37]<-MAB.rpath.params$model$Biomass[37]*2
 MAB.rpath.params$model[Group == 'SilverHake', Biomass := Biomass * 2]
 
-### Goosefish --------------------------------------------------------------
-## Increase biomass by 2.5x (Okey)
-# MAB.rpath.params$model$Biomass[14]<-MAB.rpath.params$model$Biomass[14]*2.5
-MAB.rpath.params$model[Group == 'Goosefish', Biomass := Biomass * 2.5]
-
 ### RiverHerring -----------------------------------------------------------
 ## Increase biomass by 4x 
 # MAB.rpath.params$model$Biomass[2]<-MAB.rpath.params$model$Biomass[2]*4
 MAB.rpath.params$model[Group == 'RiverHerring', Biomass := Biomass * 4]
 
-### Fourspot ---------------------------------------------------------------
-## Increase biomass by 1.5x (Lucey)
-# MAB.rpath.params$model$Biomass[12]<-MAB.rpath.params$model$Biomass[12]*1.5
-MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.5]
 
 ### Weakfish ---------------------------------------------------------------
 ##Increase biomass by 1.5x (Assessment)
 # MAB.rpath.params$model$Biomass[45]<-MAB.rpath.params$model$Biomass[45]*1.5
 MAB.rpath.params$model[Group == 'Weakfish', Biomass := Biomass * 1.5]
 
-### Macrobenthos -----------------------------------------------------------
-#Decrease Macrobenthos biomass
-MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 45]
+############ Needed? Not unbalanced, rationale not given ################
+#--------------------- SKG removed-----------------------------
 
-### LgCopepods -------------------------------------------------------------
-#Increase LgCopepods biomass
-MAB.rpath.params$model[Group=="LgCopepods",Biomass := Biomass*1.3]
+### SmPelagics -------------------------------------------------------------
+## Increase biomass by 18x (Buchheister)
+#MAB.rpath.params$model$Biomass[41]<-MAB.rpath.params$model$Biomass[41]*18
+#OR set EE to 0.85 like Sean
+# MAB.rpath.params$model$Biomass[41]<-NA
+# MAB.rpath.params$model$EE[41]<-0.9
+# MAB.rpath.params$model[Group == 'SmPelagics', Biomass := NA]
+# MAB.rpath.params$model[Group == 'SmPelagics', EE := 0.9]
 
-### Micronekton ------------------------------------------------------------
-#Increase Micronekton biomass slightly
-MAB.rpath.params$model[Group=="Micronekton",Biomass := Biomass*1.2]
+### OtherSkates ------------------------------------------------------------
+## Increase biomass by 1.7x
+#MAB.rpath.params$model$Biomass[31]<-MAB.rpath.params$model$Biomass[31]*1.7
+#Or set EE to 0.85 like Sean
+# MAB.rpath.params$model$Biomass[31]<-NA
+# MAB.rpath.params$model$EE[31]<-0.85
+# MAB.rpath.params$model[Group == 'OtherSkates', Biomass := NA]
+# MAB.rpath.params$model[Group == 'OtherSkates', EE := 0.85]
 
-### YTFlounder -------------------------------------------------------------
-#Increase YTFlounder biomass 
-MAB.rpath.params$model[Group=="YTFlounder",Biomass := Biomass*1.75]
+
+# ### Macrobenthos -----------------------------------------------------------
+# #Decrease Macrobenthos biomass
+# MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 45]
+# 
+# ### LgCopepods -------------------------------------------------------------
+# #Increase LgCopepods biomass
+# MAB.rpath.params$model[Group=="LgCopepods",Biomass := Biomass*1.3]
+# 
+# 
+# ### YTFlounder -------------------------------------------------------------
+# #Increase YTFlounder biomass 
+# MAB.rpath.params$model[Group=="YTFlounder",Biomass := Biomass*1.75]
+
+### High profile and MAFMC species changes 
 
 ### AtlMenhaden ------------------SKG Changed------------------------------
 # Scale biomass up to 2025 assessment level for early 1980s
 # About 1.3 million metric tons coastwide, assume 40% of that in MAB
 MAB.rpath.params$model[Group=="AtlMenhaden",Biomass := 4.6476]
+
+### BlackSeaBass -------------------CHANGED SKG-----------------------------
+## Increase biomass by 7.5x 
+# MAB.rpath.params$model$Biomass[8]<-MAB.rpath.params$model$Biomass[8]*7.5
+#MAB.rpath.params$model[Group == 'BlackSeaBass', Biomass := Biomass * 7.5]
+
+### Scup ---------------------------CHANGED SKG--------------------------
+## Increase biomass by 5x (Lucey)
+# No, current B is 43793 t which is above assessment SSB 1984-1985
+# MAB.rpath.params$model$Biomass[34]<-MAB.rpath.params$model$Biomass[34]*4
+#MAB.rpath.params$model[Group == 'Scup', Biomass := Biomass * 4]
+
+### AtlMackerel ----------------------CHANGED SKG--------------------------
+## Increase biomass by 16x (Lucey, Buccheister et al.)
+# MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
+#MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
+
+### SummerFlounder -------------------CHANGED SKG--------------------------
+## Increase biomass by 2.75x (In line with assessment value)
+# No, current B is 30215 t which is in line with assessment 1982-1985
+# MAB.rpath.params$model$Biomass[44]<-MAB.rpath.params$model$Biomass[44]*2.75
+# MAB.rpath.params$model[Group == 'SummerFlounder', Biomass := Biomass * 2.75]
+
+### Bluefish ------------------------CHANGED SKG---------------------------
+## Increase biomass by 4x
+# MAB.rpath.params$model$Biomass[9]<-MAB.rpath.params$model$Biomass[9]*4
+#MAB.rpath.params$model[Group == 'Bluefish', Biomass := Biomass * 4]
+
+### Goosefish ---------------------CHANGED SKG---------------------------
+## Increase biomass by 2.5x (Okey)
+# MAB.rpath.params$model$Biomass[14]<-MAB.rpath.params$model$Biomass[14]*2.5
+#MAB.rpath.params$model[Group == 'Goosefish', Biomass := Biomass * 2.5]
+
+### SpinyDogfish --------------------CHANGED SKG--------------------------------
+## Decrease biomass by 0.7x (Lucey, Buccheister et al.)
+# MAB.rpath.params$model$Biomass[43]<-MAB.rpath.params$model$Biomass[43]*0.7
+## SKG: Lets scale up the discards here first.
+# 1980-1985 discards were 2-3 times landings, lets call it 2.5
+# will do for both LG and SM Mesh
+# MAB.rpath.params$model[Group == 'SpinyDogfish', Biomass := Biomass * 0.7]
+MAB.rpath.params$model[Group == 'SpinyDogfish', `LG Mesh.disc` := `LG Mesh` * 2.5]
+MAB.rpath.params$model[Group == 'SpinyDogfish', `SM Mesh.disc` := `SM Mesh` * 2.5]
+
 
 
 ## PB changes --------------------------------------------------------------
@@ -584,41 +621,43 @@ MAB.rpath.params$model[Group=="LgCopepods",QB:=148]
 #MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
 ##GE
 
-## Fishing Changes ---------------------------------------------------------
+# ## Fishing Changes ---------------------------------------------------------
+# ## SKG made corrections to input data that previously grossly inflated trap fishing
+# ## Zeroing out this fishery is no longer necessary
+# # 
+# # ## Fishing changes
+# ### Sharks ---------------------------------------------------------------
+# # ## Reduce trap fishing
+# # MAB.rpath.params$model$Trap[36]<-MAB.rpath.params$model$Trap[36]*0
+# MAB.rpath.params$model[Group == 'Sharks', Trap := Trap * 0]
+# # ## Reduce rec fishing
+# # MAB.rpath.params$model$Recreational[36]<-MAB.rpath.params$model$Recreational[36]*0.85
+# MAB.rpath.params$model[Group == 'Sharks', Recreational := Recreational * 0.85]
 # 
-# ## Fishing changes
-### Sharks ---------------------------------------------------------------
+# ### OtherPelagics --------------------------------------------------------
+# # ## Reduce trap fishing
+# # MAB.rpath.params$model$Trap[29]<-MAB.rpath.params$model$Trap[29]*0
+# MAB.rpath.params$model[Group == 'OtherPelagics', Trap := Trap * 0]
+# 
+# ### SouthernDemersals ----------------------------------------------------
+# # ## Reduce trap fishing
+# # MAB.rpath.params$model$Trap[42]<-MAB.rpath.params$model$Trap[42]*0
+# MAB.rpath.params$model[Group == 'SouthernDemersals', Trap := Trap * 0]
+# 
+# ### OtherDemersals -------------------------------------------------------
+# # ## Reduce trap fishing
+# # MAB.rpath.params$model$Trap[28]<-MAB.rpath.params$model$Trap[28]*.01
+# MAB.rpath.params$model[Group == 'OtherDemersals', Trap := Trap * 0.01]
+# 
+# ### Mesopelagics ---------------------------------------------------------
+# # ## Reduce trap fishing
+# # MAB.rpath.params$model$Trap[22]<-MAB.rpath.params$model$Trap[22]*0
+# MAB.rpath.params$model[Group == 'Mesopelagics', Trap := Trap * 0]
+# 
+# ### OceanPout ------------------------------------------------------------
 # ## Reduce trap fishing
-# MAB.rpath.params$model$Trap[36]<-MAB.rpath.params$model$Trap[36]*0
-MAB.rpath.params$model[Group == 'Sharks', Trap := Trap * 0]
-# ## Reduce rec fishing
-# MAB.rpath.params$model$Recreational[36]<-MAB.rpath.params$model$Recreational[36]*0.85
-MAB.rpath.params$model[Group == 'Sharks', Recreational := Recreational * 0.85]
-
-### OtherPelagics --------------------------------------------------------
-# ## Reduce trap fishing
-# MAB.rpath.params$model$Trap[29]<-MAB.rpath.params$model$Trap[29]*0
-MAB.rpath.params$model[Group == 'OtherPelagics', Trap := Trap * 0]
-
-### SouthernDemersals ----------------------------------------------------
-# ## Reduce trap fishing
-# MAB.rpath.params$model$Trap[42]<-MAB.rpath.params$model$Trap[42]*0
-MAB.rpath.params$model[Group == 'SouthernDemersals', Trap := Trap * 0]
-
-### OtherDemersals -------------------------------------------------------
-# ## Reduce trap fishing
-# MAB.rpath.params$model$Trap[28]<-MAB.rpath.params$model$Trap[28]*.01
-MAB.rpath.params$model[Group == 'OtherDemersals', Trap := Trap * 0.01]
-
-### Mesopelagics ---------------------------------------------------------
-# ## Reduce trap fishing
-# MAB.rpath.params$model$Trap[22]<-MAB.rpath.params$model$Trap[22]*0
-MAB.rpath.params$model[Group == 'Mesopelagics', Trap := Trap * 0]
-
-### OceanPout ------------------------------------------------------------
-## Reduce trap fishing
-# MAB.rpath.params$model$Trap[25]<-MAB.rpath.params$model$Trap[25]*.01
-MAB.rpath.params$model[Group == 'OceanPout', Trap := Trap * 0.01]
+# # MAB.rpath.params$model$Trap[25]<-MAB.rpath.params$model$Trap[25]*.01
+# MAB.rpath.params$model[Group == 'OceanPout', Trap := Trap * 0.01]
 
 ## Diet changes ------------------------------------------------------------
 
@@ -965,5 +1004,5 @@ check.ee(MAB.rpath)
 
 #webplot(MAB.rpath,labels = T)
 #Save files
-save(MAB.rpath, file = "outputs/MAB_Rpath_no_disc.RData")
-save(MAB.rpath.params,file = "outputs/MAB_params_Rpath_no_disc.RData")
+save(MAB.rpath, file = "outputs/MAB_Rpath_2026.RData")
+save(MAB.rpath.params,file = "outputs/MAB_params_Rpath_2026.RData")
