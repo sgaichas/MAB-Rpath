@@ -13,17 +13,21 @@ library(data.table)
 library(Rpath)
 ```
 
+## Introduction
+
 This documents the balancing process for the MAB Rpath model used for MAFMC indicators work.
 
-First the model fisheries inputs were updated to include the newly recalibrated MRIP recreational landings estimates and to correct issues with the original commercial data. See [Simulation Setup for Rpath](https://mafmc.github.io/indicators-project-docs/SimSetup.html#2_Rpath) and [MRIP updates](https://mafmc.github.io/indicators-project-docs/MRIPdat.html) for details. In addition, the menhaden catch and biomass data were updated using ecodata and the menhaden assessment as sources. 
+First the model fisheries inputs were updated to include the newly recalibrated MRIP recreational landings estimates and to correct issues with the original commercial data. See [Simulation Setup for Rpath](https://mafmc.github.io/indicators-project-docs/SimSetup.html#2_Rpath) and [MRIP updates](https://mafmc.github.io/indicators-project-docs/MRIPdat.html) for details. In addition, the menhaden catch and biomass data were updated using `ecodata` and the menhaden assessment as sources. 
 
 A few bugs involving the naming of the HMS fishery and NA dropping in scripts were corrected. 
 
 Changing the fishery inputs requires rebalancing the model. 
 
+## Balancing decisions and rationale
+
 The script MAB_Rpath_2026.R in this repository documents the model build. I am saving interim steps.
 
-Adding new commercial and recreational fishery data makes the initial unbalanced model, now saved under outputs as unbalanced_MAB_Rpath_2026.Rdata. 
+Adding new commercial and recreational fishery data makes the initial unbalanced model, now saved under outputs as `unbalanced_MAB_Rpath_2026.Rdata`. 
 
 In this model there are 24 unbalanced groups:
 
@@ -34,24 +38,69 @@ In this model there are 24 unbalanced groups:
 
 The first step top-down balances the data poor aggregate groups because we are unlikely to get better biomass data for them, and they are not central to the model: OtherPelagics, OtherCephalopods, OtherDemersals, OtherShrimps, SmFlatfishes, and Mesopelagics. I have retained the same EEs for top down balance as in the original model, which vary by group ranging from 0.85 to 0.95.
 
-After top down balancing those groups, there are 20 unbalanced groups. Top down balancing the groups above caused Micronecton and Fourspot to go out of balance. 
+After top down balancing those groups, there are 20 unbalanced groups in the model saved as `topdownonly_MAB_Rpath_20266.Rdata`. Top down balancing the groups above caused Micronecton and Fourspot to go out of balance. 
 
-    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish         Fourspot   GelZooplankton
-     LittleSkate      Micronekton        OceanPout      Odontocetes             Scup           Sharks       SilverHake
-  SummerFlounder         Weakfish       Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
+    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass       Bluefish      Fourspot   GelZooplankton
+     LittleSkate      Micronekton        OceanPout      Odontocetes       Scup           Sharks       SilverHake
+    SummerFlounder    Weakfish         Windowpane     WinterFlounder        WinterSkate        AtlMenhaden 
 
 The original model corrected the side effects on Micronecton and Fourspot by increasing the biomass of each by 20% and 50%. These are data poor groups but smaller adjustments may suffice. 
 
-10% increases get their EEs into the 95% or less range so we'll start there.
+10% increases get their EEs into the 95% or less range so we'll start there. This model is `topdownplus2_MAB_Rpath_2026.Rdata`
 
-This leaves 18 groups:
+This leaves 18 groups (5 of them MAFMC managed species):
 
-    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   GelZooplankton      LittleSkate
-       OceanPout      Odontocetes             Scup           Sharks       SilverHake   SummerFlounder         Weakfish       Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
+    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass       Bluefish   GelZooplankton      LittleSkate
+       OceanPout      Odontocetes       Scup           Sharks       SilverHake   SummerFlounder         Weakfish       
+       Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
+       
+The original balancing script does all the biomass adjustments first, then PB, QB, and diet adjustments. Increases in the original model to summer flounder and scup took them well above what the assessment B was (I haven't compared bluefish and black sea bass but it may be true for them as well). It would be nice not to have to do this. 
 
-Increases in the original model to summer flounder and scup took them well above what the assessment B was. It would be nice not to have to do this.
+We could first examine the PB and QB parameters for the MAFMC (and other) stocks and then predation mortality of each. The goal is to bring the PB and QB parameters in line with life history, since the base parameters are from another model. Sarah W already did some of this so I can move that up.
 
 The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
+
+This code lets me check sources of mortality for a species. It is modified from Sean Lucey's prebal functions, from [GBRpath repo](https://github.com/NOAA-EDAB/GBRpath/blob/master/R/PreBal.R) to include M0:
+
+```{r}
+
+check.mort <- function(rpath.obj, group){
+  model.out <- data.table::as.data.table(Rpath::write.Rpath(rpath.obj, morts = T))
+  group.mort <- model.out[Group == group]
+  out <- data.table::melt(group.mort, id.vars = 'Group')
+  out <- setorder(out[value != 0 & !variable %in% c('PB'), ], -value)
+  return(out)
+}
+
+sppmort <- function(spp){
+  check.mort(MAB.rpath, spp) |>
+  dplyr::mutate(type = dplyr::case_when(stringr::str_starts(as.character(variable), "\\M2.\\b") ~ "predation",
+                                        stringr::str_detect(as.character(variable), "\\bOther\\b") ~ "other",
+                                        stringr::str_detect(as.character(variable), "\\bM0\\b") ~ "unaccounted",
+                                        TRUE ~ "fishery")
+                                        )
+}
+
+mafmc <- c("AtlMackerel",
+           "BlackSeaBass",
+           "Bluefish",
+           "Butterfish",
+           "Goosefish",
+           "Illex",
+           "Loligo",
+           "Scup",
+           "SpinyDogfish",
+           "SummerFlounder",
+           "SurfClam",
+           "OceanQuahog")#,
+           #"Clams", # Atlantic surfclam and ocean quahog not separate groups
+           #"Tilefish") # Blueline and golden tilefish not separate groups
+
+# to get all MAFMC species use this or just call sppmort("speciesname")
+# mafmcmort <- purrr::map_dfr(mafmc, sppmort)
+
+```
+
 
 
 

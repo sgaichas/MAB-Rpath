@@ -349,6 +349,15 @@ MAB.rpath.params$model[Group=="Micronekton",Biomass := Biomass*1.1]
 # MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.5]
 MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.1]
 
+## Run model
+MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+MAB.rpath
+
+save(MAB.rpath, file = "outputs/topdownplus2_MAB_Rpath_2026.RData")
+
+
+################## Got to Here ####################
+
 ### Sharks -----------------------------------------------------------------
 ## Increase biomass by 3.15x
 # MAB.rpath.params$model$Biomass[36]<-MAB.rpath.params$model$Biomass[36]*3.15
