@@ -258,8 +258,10 @@ MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
 MAB.rpath
 
 save(MAB.rpath, file = "outputs/unbalanced_MAB_Rpath_2026.RData")
+save(MAB.rpath.params, file = "outputs/unbalanced_MAB_params_Rpath_2026.RData")
 
-load("outputs/unbalanced_MAB_Rpath_2026.RData")
+# start here for balancing if not changing any catch data
+load("outputs/unbalanced_MAB_params_Rpath_2026.RData")
 
 # Balancing changes -------------------
 ## Biomass changes ---------------------------------------------------------
@@ -331,7 +333,7 @@ MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
 MAB.rpath
 
 save(MAB.rpath, file = "outputs/topdownonly_MAB_Rpath_2026.RData")
-
+save(MAB.rpath.params, file = "outputs/topdownonly_MAB_params_Rpath_2026.RData")
 
 ############## B increases ###########################
 
@@ -354,170 +356,29 @@ MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
 MAB.rpath
 
 save(MAB.rpath, file = "outputs/topdownplus2_MAB_Rpath_2026.RData")
+save(MAB.rpath.params, file = "outputs/topdownplus2_MAB_params_Rpath_2026.RData")
 
-
-################## Got to Here ####################
-
-### Sharks -----------------------------------------------------------------
-## Increase biomass by 3.15x
-# MAB.rpath.params$model$Biomass[36]<-MAB.rpath.params$model$Biomass[36]*3.15
-MAB.rpath.params$model[Group == 'Sharks', Biomass := Biomass * 3.15]
-
-### GelZooplankton ---------------------------------------------------------
-## Increase biomass by 2x (Prebal diagnostics)
-# MAB.rpath.params$model$Biomass[13]<-MAB.rpath.params$model$Biomass[13]*2
-MAB.rpath.params$model[Group == 'GelZooplankton', Biomass := Biomass * 2]
-
-### OceanPout --------------------------------------------------------------
-## Increase biomass by 5x 
-# MAB.rpath.params$model$Biomass[25]<-MAB.rpath.params$model$Biomass[25]*5
-MAB.rpath.params$model[Group == 'OceanPout', Biomass := Biomass * 5]
-
-### WinterSkate ------------------------------------------------------------
-## Increase biomass by 3x 
-# MAB.rpath.params$model$Biomass[48]<-MAB.rpath.params$model$Biomass[48]*3
-MAB.rpath.params$model[Group == 'WinterSkate', Biomass := Biomass * 3]
-
-### Windowpane -------------------------------------------------------------
-## Increase biomass by 3x
-# MAB.rpath.params$model$Biomass[46]<-MAB.rpath.params$model$Biomass[46]*3
-MAB.rpath.params$model[Group == 'Windowpane', Biomass := Biomass * 3]
-
-
-### LittleSkate ------------------------------------------------------------
-## Increase biomass by 2x (Lucey)
-# MAB.rpath.params$model$Biomass[18]<-MAB.rpath.params$model$Biomass[18]*2
-MAB.rpath.params$model[Group == 'LittleSkate', Biomass := Biomass * 2]
-
-### WinterFlounder ---------------------------------------------------------
-## Increase biomass by 2x (Lucey)
-# MAB.rpath.params$model$Biomass[47]<-MAB.rpath.params$model$Biomass[47]*2
-MAB.rpath.params$model[Group == 'WinterFlounder', Biomass := Biomass * 2]
-
-
-### AtlScallop -------------------------------------------------------------
-## Increase biomass by 3.5x (Lucey)
-# MAB.rpath.params$model$Biomass[5]<-MAB.rpath.params$model$Biomass[5]*3.5
-MAB.rpath.params$model[Group == 'AtlScallop', Biomass := Biomass * 3.5]
-
-
-### Odontocetes ------------------------------------------------------------
-## Increase biomass by 1.5x (Lucey)
-# MAB.rpath.params$model$Biomass[26]<-MAB.rpath.params$model$Biomass[26]*1.5
-MAB.rpath.params$model[Group == 'Odontocetes', Biomass := Biomass * 1.5]
-
-### SilverHake -------------------------------------------------------------
-## Increase biomass by 2x (Lucey)
-# MAB.rpath.params$model$Biomass[37]<-MAB.rpath.params$model$Biomass[37]*2
-MAB.rpath.params$model[Group == 'SilverHake', Biomass := Biomass * 2]
-
-### RiverHerring -----------------------------------------------------------
-## Increase biomass by 4x 
-# MAB.rpath.params$model$Biomass[2]<-MAB.rpath.params$model$Biomass[2]*4
-MAB.rpath.params$model[Group == 'RiverHerring', Biomass := Biomass * 4]
-
-
-### Weakfish ---------------------------------------------------------------
-##Increase biomass by 1.5x (Assessment)
-# MAB.rpath.params$model$Biomass[45]<-MAB.rpath.params$model$Biomass[45]*1.5
-MAB.rpath.params$model[Group == 'Weakfish', Biomass := Biomass * 1.5]
-
-############ Needed? Not unbalanced, rationale not given ################
-#--------------------- SKG removed-----------------------------
-
-### SmPelagics -------------------------------------------------------------
-## Increase biomass by 18x (Buchheister)
-#MAB.rpath.params$model$Biomass[41]<-MAB.rpath.params$model$Biomass[41]*18
-#OR set EE to 0.85 like Sean
-# MAB.rpath.params$model$Biomass[41]<-NA
-# MAB.rpath.params$model$EE[41]<-0.9
-# MAB.rpath.params$model[Group == 'SmPelagics', Biomass := NA]
-# MAB.rpath.params$model[Group == 'SmPelagics', EE := 0.9]
-
-### OtherSkates ------------------------------------------------------------
-## Increase biomass by 1.7x
-#MAB.rpath.params$model$Biomass[31]<-MAB.rpath.params$model$Biomass[31]*1.7
-#Or set EE to 0.85 like Sean
-# MAB.rpath.params$model$Biomass[31]<-NA
-# MAB.rpath.params$model$EE[31]<-0.85
-# MAB.rpath.params$model[Group == 'OtherSkates', Biomass := NA]
-# MAB.rpath.params$model[Group == 'OtherSkates', EE := 0.85]
-
-
-# ### Macrobenthos -----------------------------------------------------------
-# #Decrease Macrobenthos biomass
-# MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 45]
-# 
-# ### LgCopepods -------------------------------------------------------------
-# #Increase LgCopepods biomass
-# MAB.rpath.params$model[Group=="LgCopepods",Biomass := Biomass*1.3]
-# 
-# 
-# ### YTFlounder -------------------------------------------------------------
-# #Increase YTFlounder biomass 
-# MAB.rpath.params$model[Group=="YTFlounder",Biomass := Biomass*1.75]
-
-### High profile and MAFMC species changes 
-
-### AtlMenhaden ------------------SKG Changed------------------------------
-# Scale biomass up to 2025 assessment level for early 1980s
-# About 1.3 million metric tons coastwide, assume 40% of that in MAB
-MAB.rpath.params$model[Group=="AtlMenhaden",Biomass := 4.6476]
-
-### BlackSeaBass -------------------CHANGED SKG-----------------------------
-## Increase biomass by 7.5x 
-# MAB.rpath.params$model$Biomass[8]<-MAB.rpath.params$model$Biomass[8]*7.5
-#MAB.rpath.params$model[Group == 'BlackSeaBass', Biomass := Biomass * 7.5]
-
-### Scup ---------------------------CHANGED SKG--------------------------
-## Increase biomass by 5x (Lucey)
-# No, current B is 43793 t which is above assessment SSB 1984-1985
-# MAB.rpath.params$model$Biomass[34]<-MAB.rpath.params$model$Biomass[34]*4
-#MAB.rpath.params$model[Group == 'Scup', Biomass := Biomass * 4]
-
-### AtlMackerel ----------------------CHANGED SKG--------------------------
-## Increase biomass by 16x (Lucey, Buccheister et al.)
-# MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
-#MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
-
-### SummerFlounder -------------------CHANGED SKG--------------------------
-## Increase biomass by 2.75x (In line with assessment value)
-# No, current B is 30215 t which is in line with assessment 1982-1985
-# MAB.rpath.params$model$Biomass[44]<-MAB.rpath.params$model$Biomass[44]*2.75
-# MAB.rpath.params$model[Group == 'SummerFlounder', Biomass := Biomass * 2.75]
-
-### Bluefish ------------------------CHANGED SKG---------------------------
-## Increase biomass by 4x
-# MAB.rpath.params$model$Biomass[9]<-MAB.rpath.params$model$Biomass[9]*4
-#MAB.rpath.params$model[Group == 'Bluefish', Biomass := Biomass * 4]
-
-### Goosefish ---------------------CHANGED SKG---------------------------
-## Increase biomass by 2.5x (Okey)
-# MAB.rpath.params$model$Biomass[14]<-MAB.rpath.params$model$Biomass[14]*2.5
-#MAB.rpath.params$model[Group == 'Goosefish', Biomass := Biomass * 2.5]
-
-### SpinyDogfish --------------------CHANGED SKG--------------------------------
-## Decrease biomass by 0.7x (Lucey, Buccheister et al.)
-# MAB.rpath.params$model$Biomass[43]<-MAB.rpath.params$model$Biomass[43]*0.7
-## SKG: Lets scale up the discards here first.
-# 1980-1985 discards were 2-3 times landings, lets call it 2.5
-# will do for both LG and SM Mesh
-# MAB.rpath.params$model[Group == 'SpinyDogfish', Biomass := Biomass * 0.7]
-MAB.rpath.params$model[Group == 'SpinyDogfish', `LG Mesh.disc` := `LG Mesh` * 2.5]
-MAB.rpath.params$model[Group == 'SpinyDogfish', `SM Mesh.disc` := `SM Mesh` * 2.5]
-
-
+################## Doing PB and QB before remaining B adjustments ####################
 
 ## PB changes --------------------------------------------------------------
 ## SKG: Keep previous balancing assumptions for most groups
 # justify changes for MAFMC species based on longevity or assessment
+# some of these say they were from NWACS but they dont match, set to NWACS
 
 ### Bluefish --------------------------------------------------------------
+## Input value 0.68 cited NWACS which appears to be an unweighted average of
+# the Z for each stanza. A biomass weighted average from input data would be
+# 0.1. A biomass weighted average using balanced B would be 0.12.
+# EMAX uses 0.55 for medium pelagics-piscivores but the documentation does not
+# say if bluefish are in this group. I give up, leave it at 0.6
 MAB.rpath.params$model[Group == "Bluefish",PB := 0.6]
 
-### AtlMackerel -----------------------------------------------------------
+### AtlMackerel ----------------CHANGED SKG-----------------------------
 ## Decrease PB by 4x
-MAB.rpath.params$model[Group=="AtlMackerel",PB := PB/4]
+## Input value 2.76 cited NWACS but was much higher than in documentation
+## Set to balanced NWACS value instead, similar outcome but traceable
+# MAB.rpath.params$model[Group=="AtlMackerel",PB := PB/4]
+MAB.rpath.params$model[Group=="AtlMackerel",PB := 0.55]
 
 ### GelZooplankton --------------------------------------------------------
 ## Increase PB to 35 (Lucey)
@@ -627,8 +488,218 @@ MAB.rpath.params$model[Group=="Micronekton",QB:=QB/2]
 #Adjusting LgCopepods QB to be a bit higher in MAB relative to other regions
 MAB.rpath.params$model[Group=="LgCopepods",QB:=148]
 
-#MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+
+
+MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+MAB.rpath
+
+save(MAB.rpath, file = "outputs/topdownplus2_PBQB_MAB_Rpath_2026.RData")
+save(MAB.rpath.params, file = "outputs/topdownplus2_PBQB_MAB_params_Rpath_2026.RData")
+
 ##GE
+
+############## Corrections based on assessments or other data ###################
+
+### SpinyDogfish --------------------CHANGED SKG--------------------------------
+## Decrease biomass by 0.7x (Lucey, Buccheister et al.)
+# MAB.rpath.params$model$Biomass[43]<-MAB.rpath.params$model$Biomass[43]*0.7
+## SKG: Lets scale up the discards here first.
+# 1980-1985 discards were 2-3 times landings, lets call it 2.5
+# will do for both LG and SM Mesh
+# MAB.rpath.params$model[Group == 'SpinyDogfish', Biomass := Biomass * 0.7]
+MAB.rpath.params$model[Group == 'SpinyDogfish', `LG Mesh.disc` := `LG Mesh` * 2.5]
+MAB.rpath.params$model[Group == 'SpinyDogfish', `SM Mesh.disc` := `SM Mesh` * 2.5]
+
+### AtlMenhaden ------------------SKG Changed------------------------------
+# Scale biomass up to 2025 assessment level for early 1980s
+# About 1.3 million metric tons coastwide, assume 40% of that in MAB
+MAB.rpath.params$model[Group=="AtlMenhaden",Biomass := 4.6476]
+
+### Weakfish ---------------------------------------------------------------
+##Increase biomass by 1.5x (Assessment)
+# MAB.rpath.params$model$Biomass[45]<-MAB.rpath.params$model$Biomass[45]*1.5
+MAB.rpath.params$model[Group == 'Weakfish', Biomass := Biomass * 1.5]
+
+### GelZooplankton ---------------------------------------------------------
+## Increase biomass by 2x (Prebal diagnostics)
+# MAB.rpath.params$model$Biomass[13]<-MAB.rpath.params$model$Biomass[13]*2
+MAB.rpath.params$model[Group == 'GelZooplankton', Biomass := Biomass * 2]
+
+
+######### Maintain non MAFMC non predator balances for simplicity
+
+### OceanPout --------------------------------------------------------------
+## Increase biomass by 5x 
+# MAB.rpath.params$model$Biomass[25]<-MAB.rpath.params$model$Biomass[25]*5
+MAB.rpath.params$model[Group == 'OceanPout', Biomass := Biomass * 5]
+
+### WinterSkate ------------------------------------------------------------
+## Increase biomass by 3x 
+# MAB.rpath.params$model$Biomass[48]<-MAB.rpath.params$model$Biomass[48]*3
+MAB.rpath.params$model[Group == 'WinterSkate', Biomass := Biomass * 3]
+
+### Windowpane -------------------------------------------------------------
+## Increase biomass by 3x
+# MAB.rpath.params$model$Biomass[46]<-MAB.rpath.params$model$Biomass[46]*3
+MAB.rpath.params$model[Group == 'Windowpane', Biomass := Biomass * 3]
+
+### LittleSkate ------------------------------------------------------------
+## Increase biomass by 2x (Lucey)
+# MAB.rpath.params$model$Biomass[18]<-MAB.rpath.params$model$Biomass[18]*2
+MAB.rpath.params$model[Group == 'LittleSkate', Biomass := Biomass * 2]
+
+### WinterFlounder ---------------------------------------------------------
+## Increase biomass by 2x (Lucey)
+# MAB.rpath.params$model$Biomass[47]<-MAB.rpath.params$model$Biomass[47]*2
+MAB.rpath.params$model[Group == 'WinterFlounder', Biomass := Biomass * 2]
+
+### AtlScallop -------------------------------------------------------------
+## Increase biomass by 3.5x (Lucey)
+# MAB.rpath.params$model$Biomass[5]<-MAB.rpath.params$model$Biomass[5]*3.5
+MAB.rpath.params$model[Group == 'AtlScallop', Biomass := Biomass * 3.5]
+
+### RiverHerring -----------------------------------------------------------
+## Increase biomass by 4x 
+# MAB.rpath.params$model$Biomass[2]<-MAB.rpath.params$model$Biomass[2]*4
+MAB.rpath.params$model[Group == 'RiverHerring', Biomass := Biomass * 4]
+
+### Odontocetes -------------------CHANGED SKG-------------------------------
+## Increase biomass by 1.5x (Lucey)
+# Dont change biomass, why are they being eaten by spiny dogfish?
+# Change diet with addition below
+# MAB.rpath.params$model$Biomass[26]<-MAB.rpath.params$model$Biomass[26]*1.5
+# MAB.rpath.params$model[Group == 'Odontocetes', Biomass := Biomass * 1.5]
+
+## SpinyDogfish: remove Odontocetes from diet, add it (0.069%) to OtherDemersals
+MAB.rpath.params$diet[Group == 'Odontocetes', SpinyDogfish := 0]
+MAB.rpath.params$diet[Group == 'OtherDemersals', SpinyDogfish := SpinyDogfish + 0.000690027]
+
+############## Use previous diet changes before heavy handed B increases ###########
+# SKG This gets both silverhake and weakfish EE < 1
+
+### Weakfish ---------------------
+## Relieve predation pressure on Weakfish
+## SW added
+## SouthernDemersals: Weakfish -4%, Macrobenthos +4%
+# MAB.rpath.params$diet[45,43]<-MAB.rpath.params$diet[45,43]-0.04
+# MAB.rpath.params$diet[20,43]<-MAB.rpath.params$diet[20,43]+0.04
+MAB.rpath.params$diet[Group == 'Weakfish', SouthernDemersals := SouthernDemersals - 0.04]
+MAB.rpath.params$diet[Group == 'Macrobenthos', SouthernDemersals := SouthernDemersals + 0.04]
+
+### SilverHake ---------------------
+## Relieve predation pressure on SilverHake
+## SilverHake: SilverHake -10%, Macrobenthos +10%
+# MAB.rpath.params$diet[37,38]<-MAB.rpath.params$diet[37,38]-0.1
+# MAB.rpath.params$diet[20,38]<-MAB.rpath.params$diet[20,38]+0.1
+MAB.rpath.params$diet[Group == 'SilverHake', SilverHake := SilverHake - 0.1]
+MAB.rpath.params$diet[Group == 'Macrobenthos', SilverHake := SilverHake + 0.1]
+
+## Goosefish: SilverHake -7%, Macrobenthos +7%
+# MAB.rpath.params$diet[37,15]<-MAB.rpath.params$diet[37,15]-0.07
+# MAB.rpath.params$diet[20,15]<-MAB.rpath.params$diet[20,15]+0.07
+MAB.rpath.params$diet[Group == 'SilverHake', Goosefish := Goosefish - 0.07]
+MAB.rpath.params$diet[Group == 'Macrobenthos', Goosefish := Goosefish + 0.07]
+
+## SpinyDogfish: SilverHake -1.5%, Macrobenthos +1.5%
+# MAB.rpath.params$diet[37,44]<-MAB.rpath.params$diet[37,44]-0.015
+# MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.015
+MAB.rpath.params$diet[Group == 'SilverHake', SpinyDogfish := SpinyDogfish - 0.015]
+MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.015]
+
+# ### Macrobenthos -----------SKG CHANGED------------------------------------------------
+# #Decrease Macrobenthos biomass
+# NWACS and EMAX have this in the 80-100 range and we are at 91
+# Is the diet reasonable? Why do macrobenthos and megabenthos feed on fish?
+# NWACS has no diet proportions for benthos groups on fish
+# MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 45]
+
+
+MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+MAB.rpath
+
+
+### High profile and MAFMC species changes 
+
+
+### BlackSeaBass -------------------CHANGED SKG-----------------------------
+## Increase biomass by 7.5x 
+# MAB.rpath.params$model$Biomass[8]<-MAB.rpath.params$model$Biomass[8]*7.5
+#MAB.rpath.params$model[Group == 'BlackSeaBass', Biomass := Biomass * 7.5]
+
+### Scup ---------------------------CHANGED SKG--------------------------
+## Increase biomass by 5x (Lucey)
+# No, current B is 43793 t which is above assessment SSB 1984-1985
+# MAB.rpath.params$model$Biomass[34]<-MAB.rpath.params$model$Biomass[34]*4
+#MAB.rpath.params$model[Group == 'Scup', Biomass := Biomass * 4]
+
+### AtlMackerel ----------------------CHANGED SKG--------------------------
+## Increase biomass by 16x (Lucey, Buccheister et al.)
+# Bucheister q-corrected biomass was 0.358 mt/km2, just use that
+# MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
+#MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
+
+### SummerFlounder -------------------CHANGED SKG--------------------------
+## Increase biomass by 2.75x (In line with assessment value)
+# No, current B is 30215 t which is in line with assessment 1982-1985
+# MAB.rpath.params$model$Biomass[44]<-MAB.rpath.params$model$Biomass[44]*2.75
+# MAB.rpath.params$model[Group == 'SummerFlounder', Biomass := Biomass * 2.75]
+
+### Bluefish ------------------------CHANGED SKG---------------------------
+## Increase biomass by 4x
+# MAB.rpath.params$model$Biomass[9]<-MAB.rpath.params$model$Biomass[9]*4
+#MAB.rpath.params$model[Group == 'Bluefish', Biomass := Biomass * 4]
+
+### Goosefish ---------------------CHANGED SKG---------------------------
+## Increase biomass by 2.5x (Okey)
+# MAB.rpath.params$model$Biomass[14]<-MAB.rpath.params$model$Biomass[14]*2.5
+#MAB.rpath.params$model[Group == 'Goosefish', Biomass := Biomass * 2.5]
+
+### Sharks -----------------------------------------------------------------
+## Increase biomass by 3.15x
+# combined sharks in NWACS are 0.008 + 0.016, EMAX sharks 0.027 or 0.036
+# B in this model is already 0.0686
+# MAB.rpath.params$model$Biomass[36]<-MAB.rpath.params$model$Biomass[36]*3.15
+MAB.rpath.params$model[Group == 'Sharks', Biomass := Biomass * 3.15]
+
+
+### SilverHake ----------------SKG CHANGED not needed------------------------
+## Increase biomass by 2x (Lucey)
+# MAB.rpath.params$model$Biomass[37]<-MAB.rpath.params$model$Biomass[37]*2
+#MAB.rpath.params$model[Group == 'SilverHake', Biomass := Biomass * 2]
+
+
+############ Needed? Not unbalanced, rationale not given ################
+#--------------------- SKG removed-----------------------------
+
+### SmPelagics -------------------------------------------------------------
+## Increase biomass by 18x (Buchheister)
+#MAB.rpath.params$model$Biomass[41]<-MAB.rpath.params$model$Biomass[41]*18
+#OR set EE to 0.85 like Sean
+# MAB.rpath.params$model$Biomass[41]<-NA
+# MAB.rpath.params$model$EE[41]<-0.9
+# MAB.rpath.params$model[Group == 'SmPelagics', Biomass := NA]
+# MAB.rpath.params$model[Group == 'SmPelagics', EE := 0.9]
+
+### OtherSkates ------------------------------------------------------------
+## Increase biomass by 1.7x
+#MAB.rpath.params$model$Biomass[31]<-MAB.rpath.params$model$Biomass[31]*1.7
+#Or set EE to 0.85 like Sean
+# MAB.rpath.params$model$Biomass[31]<-NA
+# MAB.rpath.params$model$EE[31]<-0.85
+# MAB.rpath.params$model[Group == 'OtherSkates', Biomass := NA]
+# MAB.rpath.params$model[Group == 'OtherSkates', EE := 0.85]
+
+
+# 
+# ### LgCopepods -------------------------------------------------------------
+# #Increase LgCopepods biomass
+# MAB.rpath.params$model[Group=="LgCopepods",Biomass := Biomass*1.3]
+# 
+# 
+# ### YTFlounder -------------------------------------------------------------
+# #Increase YTFlounder biomass 
+# MAB.rpath.params$model[Group=="YTFlounder",Biomass := Biomass*1.75]
+
 
 # ## Fishing Changes ---------------------------------------------------------
 # ## SKG made corrections to input data that previously grossly inflated trap fishing
@@ -670,71 +741,71 @@ MAB.rpath.params$model[Group=="LgCopepods",QB:=148]
 
 ## Diet changes ------------------------------------------------------------
 
-## OtherCephalapods ---------------------
-# Relieve predation pressure
-## SummerFlounder: OtherCephalopods -10%, Illex +10%
-# MAB.rpath.params$diet[27,45]<-MAB.rpath.params$diet[27,45]-0.10
-MAB.rpath.params$diet[Group == 'OtherCephalopods', SummerFlounder := SummerFlounder - 0.10]
-# MAB.rpath.params$diet[16,45]<-MAB.rpath.params$diet[16,45]+0.10
-MAB.rpath.params$diet[Group == 'Illex', SummerFlounder := SummerFlounder + 0.10]
+# ## OtherCephalapods ------SKG CHANGED NOT NEEDED FOR BALANCE---------------
+# # Relieve predation pressure
+# ## SummerFlounder: OtherCephalopods -10%, Illex +10%
+# # MAB.rpath.params$diet[27,45]<-MAB.rpath.params$diet[27,45]-0.10
+# MAB.rpath.params$diet[Group == 'OtherCephalopods', SummerFlounder := SummerFlounder - 0.10]
+# # MAB.rpath.params$diet[16,45]<-MAB.rpath.params$diet[16,45]+0.10
+# MAB.rpath.params$diet[Group == 'Illex', SummerFlounder := SummerFlounder + 0.10]
+# 
+# ## SpinyDogfish: OtherCephalopods -3%, Loligo +3%
+# # MAB.rpath.params$diet[27,44]<-MAB.rpath.params$diet[27,44]-0.03
+# # MAB.rpath.params$diet[19,44]<-MAB.rpath.params$diet[19,44]+0.03
+# MAB.rpath.params$diet[Group == 'OtherCephalopods', SpinyDogfish := SpinyDogfish - 0.03]
+# MAB.rpath.params$diet[Group == 'Loligo', SpinyDogfish := SpinyDogfish + 0.03]
+# 
+# ## SilverHake: OtherCephalopods -4%, Loligo +4%
+# # MAB.rpath.params$diet[27,38]<-MAB.rpath.params$diet[27,38]-0.04
+# # MAB.rpath.params$diet[19,38]<-MAB.rpath.params$diet[19,38]+0.04
+# MAB.rpath.params$diet[Group == 'OtherCephalopods', SilverHake := SilverHake - 0.04]
+# MAB.rpath.params$diet[Group == 'Loligo', SilverHake := SilverHake + 0.04]
+# 
+# ## Bluefish: OtherCephalopods -5%, Loligo +5%
+# # MAB.rpath.params$diet[27,10]<-MAB.rpath.params$diet[27,10]-0.05
+# # MAB.rpath.params$diet[19,10]<-MAB.rpath.params$diet[19,10]+0.05
+# MAB.rpath.params$diet[Group == 'OtherCephalopods', Bluefish := Bluefish - 0.05]
+# MAB.rpath.params$diet[Group == 'Loligo', Bluefish := Bluefish + 0.05]
+# 
+# ## Butterfish: OtherCephalopods -.5%, Loligo +.5%
+# # MAB.rpath.params$diet[27,11]<-MAB.rpath.params$diet[27,11]-0.005
+# # MAB.rpath.params$diet[19,11]<-MAB.rpath.params$diet[19,11]+0.005
+# MAB.rpath.params$diet[Group == 'OtherCephalopods', Butterfish := Butterfish - 0.005]
+# MAB.rpath.params$diet[Group == 'Loligo', Butterfish := Butterfish + 0.005]
+# 
+# ## Fourspot: OtherCephalopods -18%, Loligo +18%
+# # MAB.rpath.params$diet[27,13]<-MAB.rpath.params$diet[27,13]-0.18
+# # MAB.rpath.params$diet[19,13]<-MAB.rpath.params$diet[19,13]+0.18
+# MAB.rpath.params$diet[Group == 'OtherCephalopods', Fourspot := Fourspot - 0.18]
+# MAB.rpath.params$diet[Group == 'Loligo', Fourspot := Fourspot + 0.18]
+# 
+# ## RedHake: OtherCephalopods -4%, Loligo +4%
+# # MAB.rpath.params$diet[27,34]<-MAB.rpath.params$diet[27,34]-0.04
+# # MAB.rpath.params$diet[19,34]<-MAB.rpath.params$diet[19,34]+0.04
+# MAB.rpath.params$diet[Group == 'OtherCephalopods', RedHake := RedHake - 0.04]
+# MAB.rpath.params$diet[Group == 'Loligo', RedHake := RedHake + 0.04]
+# 
+# ## Goosefish: OtherCephalopods -4%, Loligo +4%
+# MAB.rpath.params$diet[Group=="OtherCephalopods",Goosefish := Goosefish - 0.04]
+# MAB.rpath.params$diet[Group=="Loligo",Goosefish := Goosefish + 0.04]
+# 
+# ## Scup: OtherCephalopods -0.5%, Loligo +0.5%
+# MAB.rpath.params$diet[Group=="OtherCephalopods",Scup := Scup - 0.005]
+# MAB.rpath.params$diet[Group=="Loligo",Scup := Scup + 0.005]
 
-## SpinyDogfish: OtherCephalopods -3%, Loligo +3%
-# MAB.rpath.params$diet[27,44]<-MAB.rpath.params$diet[27,44]-0.03
-# MAB.rpath.params$diet[19,44]<-MAB.rpath.params$diet[19,44]+0.03
-MAB.rpath.params$diet[Group == 'OtherCephalopods', SpinyDogfish := SpinyDogfish - 0.03]
-MAB.rpath.params$diet[Group == 'Loligo', SpinyDogfish := SpinyDogfish + 0.03]
-
-## SilverHake: OtherCephalopods -4%, Loligo +4%
-# MAB.rpath.params$diet[27,38]<-MAB.rpath.params$diet[27,38]-0.04
-# MAB.rpath.params$diet[19,38]<-MAB.rpath.params$diet[19,38]+0.04
-MAB.rpath.params$diet[Group == 'OtherCephalopods', SilverHake := SilverHake - 0.04]
-MAB.rpath.params$diet[Group == 'Loligo', SilverHake := SilverHake + 0.04]
-
-## Bluefish: OtherCephalopods -5%, Loligo +5%
-# MAB.rpath.params$diet[27,10]<-MAB.rpath.params$diet[27,10]-0.05
-# MAB.rpath.params$diet[19,10]<-MAB.rpath.params$diet[19,10]+0.05
-MAB.rpath.params$diet[Group == 'OtherCephalopods', Bluefish := Bluefish - 0.05]
-MAB.rpath.params$diet[Group == 'Loligo', Bluefish := Bluefish + 0.05]
-
-## Butterfish: OtherCephalopods -.5%, Loligo +.5%
-# MAB.rpath.params$diet[27,11]<-MAB.rpath.params$diet[27,11]-0.005
-# MAB.rpath.params$diet[19,11]<-MAB.rpath.params$diet[19,11]+0.005
-MAB.rpath.params$diet[Group == 'OtherCephalopods', Butterfish := Butterfish - 0.005]
-MAB.rpath.params$diet[Group == 'Loligo', Butterfish := Butterfish + 0.005]
-
-## Fourspot: OtherCephalopods -18%, Loligo +18%
-# MAB.rpath.params$diet[27,13]<-MAB.rpath.params$diet[27,13]-0.18
-# MAB.rpath.params$diet[19,13]<-MAB.rpath.params$diet[19,13]+0.18
-MAB.rpath.params$diet[Group == 'OtherCephalopods', Fourspot := Fourspot - 0.18]
-MAB.rpath.params$diet[Group == 'Loligo', Fourspot := Fourspot + 0.18]
-
-## RedHake: OtherCephalopods -4%, Loligo +4%
-# MAB.rpath.params$diet[27,34]<-MAB.rpath.params$diet[27,34]-0.04
-# MAB.rpath.params$diet[19,34]<-MAB.rpath.params$diet[19,34]+0.04
-MAB.rpath.params$diet[Group == 'OtherCephalopods', RedHake := RedHake - 0.04]
-MAB.rpath.params$diet[Group == 'Loligo', RedHake := RedHake + 0.04]
-
-## Goosefish: OtherCephalopods -4%, Loligo +4%
-MAB.rpath.params$diet[Group=="OtherCephalopods",Goosefish := Goosefish - 0.04]
-MAB.rpath.params$diet[Group=="Loligo",Goosefish := Goosefish + 0.04]
-
-## Scup: OtherCephalopods -0.5%, Loligo +0.5%
-MAB.rpath.params$diet[Group=="OtherCephalopods",Scup := Scup - 0.005]
-MAB.rpath.params$diet[Group=="Loligo",Scup := Scup + 0.005]
-
-### OtherPelagics ---------------------
-## Relieve predation pressure on OtherPelagics
-## SpinyDogfish: OtherPelagics -5%, Illex +5%
-# MAB.rpath.params$diet[29,44]<-MAB.rpath.params$diet[29,44]-0.05
-# MAB.rpath.params$diet[16,44]<-MAB.rpath.params$diet[16,44]+0.05
-MAB.rpath.params$diet[Group == 'OtherPelagics', SpinyDogfish := SpinyDogfish - 0.05]
-MAB.rpath.params$diet[Group == 'Illex', SpinyDogfish := SpinyDogfish + 0.05]
-
-## SpinyDogfish: OtherPelagics -5%, Macrobenthos +5%
-# MAB.rpath.params$diet[29,44]<-MAB.rpath.params$diet[29,44]-0.05
-# MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.05
-MAB.rpath.params$diet[Group == 'OtherPelagics', SpinyDogfish := SpinyDogfish - 0.05]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.05]
+# ### OtherPelagics ---------------SKG CHANGED NOT NEEDED FOR BALANCE------
+# ## Relieve predation pressure on OtherPelagics
+# ## SpinyDogfish: OtherPelagics -5%, Illex +5%
+# # MAB.rpath.params$diet[29,44]<-MAB.rpath.params$diet[29,44]-0.05
+# # MAB.rpath.params$diet[16,44]<-MAB.rpath.params$diet[16,44]+0.05
+# MAB.rpath.params$diet[Group == 'OtherPelagics', SpinyDogfish := SpinyDogfish - 0.05]
+# MAB.rpath.params$diet[Group == 'Illex', SpinyDogfish := SpinyDogfish + 0.05]
+# 
+# ## SpinyDogfish: OtherPelagics -5%, Macrobenthos +5%
+# # MAB.rpath.params$diet[29,44]<-MAB.rpath.params$diet[29,44]-0.05
+# # MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.05
+# MAB.rpath.params$diet[Group == 'OtherPelagics', SpinyDogfish := SpinyDogfish - 0.05]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.05]
 
 ### AtlMackerel ---------------------
 ## Relieve predation pressure on AtlMackerel
@@ -770,234 +841,206 @@ MAB.rpath.params$diet[Group=="SmPelagics", OtherPelagics := OtherPelagics + 0.03
 MAB.rpath.params$diet[Group=="AtlMackerel", Bluefish := Bluefish - 0.005]
 MAB.rpath.params$diet[Group=="SmPelagics", Bluefish := Bluefish + 0.005]
 
-### SmFlatfishes ---------------------
-## Relieve predation pressure on SmFlatfishes
-## SpinyDogfish: SmFlatfishes -2.2%, Macrobenthos +2.2%
-# SW changed, previously had been leading to negative diet 
-# MAB.rpath.params$diet[39,44]<-MAB.rpath.params$diet[39,44]-0.023
-# MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.023
-MAB.rpath.params$diet[Group == 'SmFlatfishes', SpinyDogfish := SpinyDogfish - 0.023]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.023]
+# ### SmFlatfishes ------------SKG CHANGED NOT NEEDED FOR BALANCE------------------------
+# ## Relieve predation pressure on SmFlatfishes
+# ## SpinyDogfish: SmFlatfishes -2.2%, Macrobenthos +2.2%
+# # SW changed, previously had been leading to negative diet 
+# # MAB.rpath.params$diet[39,44]<-MAB.rpath.params$diet[39,44]-0.023
+# # MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.023
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', SpinyDogfish := SpinyDogfish - 0.023]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.023]
+# 
+# ## Goosefish: SmFlatfishes -1.2%, Macrobenthos +1.2%
+# # MAB.rpath.params$diet[39,15]<-MAB.rpath.params$diet[39,15]-0.012-0.001
+# # MAB.rpath.params$diet[20,15]<-MAB.rpath.params$diet[20,15]+0.012+0.001
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', Goosefish := Goosefish - 0.013]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Goosefish := Goosefish + 0.013]
+# 
+# ## OtherSkates: SmFlatfishes -2.5%, Macrobenthos +2.5%
+# # MAB.rpath.params$diet[39,32]<-MAB.rpath.params$diet[39,32]-0.025
+# # MAB.rpath.params$diet[20,32]<-MAB.rpath.params$diet[20,32]+0.025
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', OtherSkates := OtherSkates - 0.025]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', OtherSkates := OtherSkates + 0.025]
+# 
+# ## Cod: SmFlatfishes -.5%, Macrobenthos +.5%
+# # MAB.rpath.params$diet[39,12]<-MAB.rpath.params$diet[39,12]-0.005
+# # MAB.rpath.params$diet[20,12]<-MAB.rpath.params$diet[20,12]+0.005
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', Cod := Cod - 0.005]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Cod := Cod + 0.005]
+# 
+# ## LittleSkate: SmFlatfishes -.5%, Macrobenthos +.5%
+# # MAB.rpath.params$diet[39,19]<-MAB.rpath.params$diet[39,19]-0.005
+# # MAB.rpath.params$diet[20,19]<-MAB.rpath.params$diet[20,19]+0.005
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', LittleSkate := LittleSkate - 0.005]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', LittleSkate := LittleSkate + 0.005]
+# 
+# ## RedHake: SmFlatfishes -2.5%, Macrobenthos +2.5%
+# # MAB.rpath.params$diet[39,34]<-MAB.rpath.params$diet[39,34]-0.025
+# # MAB.rpath.params$diet[20,34]<-MAB.rpath.params$diet[20,34]+0.025
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', RedHake := RedHake - 0.025]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', RedHake := RedHake + 0.025]
+# 
+# ## SilverHake: SmFlatfishes -.3%, Macrobenthos +.3%
+# # MAB.rpath.params$diet[39,38]<-MAB.rpath.params$diet[39,38]-0.003
+# # MAB.rpath.params$diet[20,38]<-MAB.rpath.params$diet[20,38]+0.003
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', SilverHake := SilverHake - 0.003]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SilverHake := SilverHake + 0.003]
+# 
+# ## SummerFlounder: SmFlatfishes -.6%, Macrobenthos +.6%
+# # MAB.rpath.params$diet[39,45]<-MAB.rpath.params$diet[39,45]-0.006
+# # MAB.rpath.params$diet[20,45]<-MAB.rpath.params$diet[20,45]+0.006
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', SummerFlounder := SummerFlounder - 0.006]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SummerFlounder := SummerFlounder + 0.006]
+# 
+# ## Windowpane: SmFlatfishes -2.4%, Macrobenthos +2.4%
+# # MAB.rpath.params$diet[39,47]<-MAB.rpath.params$diet[39,47]-0.024
+# # MAB.rpath.params$diet[20,47]<-MAB.rpath.params$diet[20,47]+0.024
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', Windowpane := Windowpane - 0.024]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Windowpane := Windowpane + 0.024]
+# 
+# ## WinterSkate: SmFlatfishes -2.3%, Macrobenthos +2.3%
+# # MAB.rpath.params$diet[39,49]<-MAB.rpath.params$diet[39,49]-0.023
+# # MAB.rpath.params$diet[20,49]<-MAB.rpath.params$diet[20,49]+0.023
+# MAB.rpath.params$diet[Group == 'SmFlatfishes', WinterSkate := WinterSkate - 0.023]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', WinterSkate := WinterSkate + 0.023]
 
-## Goosefish: SmFlatfishes -1.2%, Macrobenthos +1.2%
-# MAB.rpath.params$diet[39,15]<-MAB.rpath.params$diet[39,15]-0.012-0.001
-# MAB.rpath.params$diet[20,15]<-MAB.rpath.params$diet[20,15]+0.012+0.001
-MAB.rpath.params$diet[Group == 'SmFlatfishes', Goosefish := Goosefish - 0.013]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Goosefish := Goosefish + 0.013]
-
-## OtherSkates: SmFlatfishes -2.5%, Macrobenthos +2.5%
-# MAB.rpath.params$diet[39,32]<-MAB.rpath.params$diet[39,32]-0.025
-# MAB.rpath.params$diet[20,32]<-MAB.rpath.params$diet[20,32]+0.025
-MAB.rpath.params$diet[Group == 'SmFlatfishes', OtherSkates := OtherSkates - 0.025]
-MAB.rpath.params$diet[Group == 'Macrobenthos', OtherSkates := OtherSkates + 0.025]
-
-## Cod: SmFlatfishes -.5%, Macrobenthos +.5%
-# MAB.rpath.params$diet[39,12]<-MAB.rpath.params$diet[39,12]-0.005
-# MAB.rpath.params$diet[20,12]<-MAB.rpath.params$diet[20,12]+0.005
-MAB.rpath.params$diet[Group == 'SmFlatfishes', Cod := Cod - 0.005]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Cod := Cod + 0.005]
-
-## LittleSkate: SmFlatfishes -.5%, Macrobenthos +.5%
-# MAB.rpath.params$diet[39,19]<-MAB.rpath.params$diet[39,19]-0.005
-# MAB.rpath.params$diet[20,19]<-MAB.rpath.params$diet[20,19]+0.005
-MAB.rpath.params$diet[Group == 'SmFlatfishes', LittleSkate := LittleSkate - 0.005]
-MAB.rpath.params$diet[Group == 'Macrobenthos', LittleSkate := LittleSkate + 0.005]
-
-## RedHake: SmFlatfishes -2.5%, Macrobenthos +2.5%
-# MAB.rpath.params$diet[39,34]<-MAB.rpath.params$diet[39,34]-0.025
-# MAB.rpath.params$diet[20,34]<-MAB.rpath.params$diet[20,34]+0.025
-MAB.rpath.params$diet[Group == 'SmFlatfishes', RedHake := RedHake - 0.025]
-MAB.rpath.params$diet[Group == 'Macrobenthos', RedHake := RedHake + 0.025]
-
-## SilverHake: SmFlatfishes -.3%, Macrobenthos +.3%
-# MAB.rpath.params$diet[39,38]<-MAB.rpath.params$diet[39,38]-0.003
-# MAB.rpath.params$diet[20,38]<-MAB.rpath.params$diet[20,38]+0.003
-MAB.rpath.params$diet[Group == 'SmFlatfishes', SilverHake := SilverHake - 0.003]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SilverHake := SilverHake + 0.003]
-
-## SummerFlounder: SmFlatfishes -.6%, Macrobenthos +.6%
-# MAB.rpath.params$diet[39,45]<-MAB.rpath.params$diet[39,45]-0.006
-# MAB.rpath.params$diet[20,45]<-MAB.rpath.params$diet[20,45]+0.006
-MAB.rpath.params$diet[Group == 'SmFlatfishes', SummerFlounder := SummerFlounder - 0.006]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SummerFlounder := SummerFlounder + 0.006]
-
-## Windowpane: SmFlatfishes -2.4%, Macrobenthos +2.4%
-# MAB.rpath.params$diet[39,47]<-MAB.rpath.params$diet[39,47]-0.024
-# MAB.rpath.params$diet[20,47]<-MAB.rpath.params$diet[20,47]+0.024
-MAB.rpath.params$diet[Group == 'SmFlatfishes', Windowpane := Windowpane - 0.024]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Windowpane := Windowpane + 0.024]
-
-## WinterSkate: SmFlatfishes -2.3%, Macrobenthos +2.3%
-# MAB.rpath.params$diet[39,49]<-MAB.rpath.params$diet[39,49]-0.023
-# MAB.rpath.params$diet[20,49]<-MAB.rpath.params$diet[20,49]+0.023
-MAB.rpath.params$diet[Group == 'SmFlatfishes', WinterSkate := WinterSkate - 0.023]
-MAB.rpath.params$diet[Group == 'Macrobenthos', WinterSkate := WinterSkate + 0.023]
-
-### OtherDemersals ---------------------
-## Relieve predation pressure on OtherDemersals
-## SummerFlounder: OtherDemersals -5%, Macrobenthos +5%
-# MAB.rpath.params$diet[28,45]<-MAB.rpath.params$diet[28,45]-0.05
-# MAB.rpath.params$diet[20,45]<-MAB.rpath.params$diet[20,45]+0.05
-MAB.rpath.params$diet[Group == 'OtherDemersals', SummerFlounder := SummerFlounder - 0.05]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SummerFlounder := SummerFlounder + 0.05]
-
-## Goosefish: OtherDemersals -5%, Goosefish +5%
-#SW added
-MAB.rpath.params$diet[Group=="OtherDemersals",Goosefish := Goosefish - 0.05]
-MAB.rpath.params$diet[Group=="Goosefish",Goosefish := Goosefish + 0.05]
-
-## Goosefish: OtherDemersals -2.5%, SmPelagics +2.5%
-#SW added
-MAB.rpath.params$diet[Group=="OtherDemersals",Goosefish := Goosefish - 0.025]
-MAB.rpath.params$diet[Group=="SmPelagics",Goosefish := Goosefish + 0.025]
-
-## SpinyDogfish: OtherDemersals -3%, Macrobenthos +3%
-#SW added
-MAB.rpath.params$diet[Group=="OtherDemersals",SpinyDogfish := SpinyDogfish - 0.03]
-MAB.rpath.params$diet[Group=="Macrobenthos",SpinyDogfish := SpinyDogfish + 0.03]
-
-## Bluefish: OtherDemersals -1.5%, AtlMenhaden +1.5%
-#SW added
-MAB.rpath.params$diet[Group=="OtherDemersals",Bluefish := Bluefish - 0.015]
-MAB.rpath.params$diet[Group=="AtlMenhaden",Bluefish := Bluefish + 0.015]
-
-### SilverHake ---------------------
-## Relieve predation pressure on SilverHake
-## SilverHake: SilverHake -10%, Macrobenthos +10%
-# MAB.rpath.params$diet[37,38]<-MAB.rpath.params$diet[37,38]-0.1
-# MAB.rpath.params$diet[20,38]<-MAB.rpath.params$diet[20,38]+0.1
-MAB.rpath.params$diet[Group == 'SilverHake', SilverHake := SilverHake - 0.1]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SilverHake := SilverHake + 0.1]
-
-## Goosefish: SilverHake -7%, Macrobenthos +7%
-# MAB.rpath.params$diet[37,15]<-MAB.rpath.params$diet[37,15]-0.07
-# MAB.rpath.params$diet[20,15]<-MAB.rpath.params$diet[20,15]+0.07
-MAB.rpath.params$diet[Group == 'SilverHake', Goosefish := Goosefish - 0.07]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Goosefish := Goosefish + 0.07]
-
-## SpinyDogfish: SilverHake -1.5%, Macrobenthos +1.5%
-# MAB.rpath.params$diet[37,44]<-MAB.rpath.params$diet[37,44]-0.015
-# MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.015
-MAB.rpath.params$diet[Group == 'SilverHake', SpinyDogfish := SpinyDogfish - 0.015]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.015]
+# ### OtherDemersals ---------------SKG CHANGED NOT NEEDED FOR BALANCE---------------------
+# ## Relieve predation pressure on OtherDemersals
+# ## SummerFlounder: OtherDemersals -5%, Macrobenthos +5%
+# # MAB.rpath.params$diet[28,45]<-MAB.rpath.params$diet[28,45]-0.05
+# # MAB.rpath.params$diet[20,45]<-MAB.rpath.params$diet[20,45]+0.05
+# MAB.rpath.params$diet[Group == 'OtherDemersals', SummerFlounder := SummerFlounder - 0.05]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SummerFlounder := SummerFlounder + 0.05]
+# 
+# ## Goosefish: OtherDemersals -5%, Goosefish +5%
+# #SW added
+# MAB.rpath.params$diet[Group=="OtherDemersals",Goosefish := Goosefish - 0.05]
+# MAB.rpath.params$diet[Group=="Goosefish",Goosefish := Goosefish + 0.05]
+# 
+# ## Goosefish: OtherDemersals -2.5%, SmPelagics +2.5%
+# #SW added
+# MAB.rpath.params$diet[Group=="OtherDemersals",Goosefish := Goosefish - 0.025]
+# MAB.rpath.params$diet[Group=="SmPelagics",Goosefish := Goosefish + 0.025]
+# 
+# ## SpinyDogfish: OtherDemersals -3%, Macrobenthos +3%
+# #SW added
+# MAB.rpath.params$diet[Group=="OtherDemersals",SpinyDogfish := SpinyDogfish - 0.03]
+# MAB.rpath.params$diet[Group=="Macrobenthos",SpinyDogfish := SpinyDogfish + 0.03]
+# 
+# ## Bluefish: OtherDemersals -1.5%, AtlMenhaden +1.5%
+# #SW added
+# MAB.rpath.params$diet[Group=="OtherDemersals",Bluefish := Bluefish - 0.015]
+# MAB.rpath.params$diet[Group=="AtlMenhaden",Bluefish := Bluefish + 0.015]
 
 
-### RedHake ---------------------
-## Relieve predation pressure on RedHake
+# ### RedHake --------------------SKG CHANGED NOT NEEDED FOR BALANCE---------------
+# ## Relieve predation pressure on RedHake
+# 
+# # ## OtherDemersals: RedHake -.5%, Macrobenthos +.5%
+# # MAB.rpath.params$diet[33,29]<-MAB.rpath.params$diet[33,29]-0.005
+# # MAB.rpath.params$diet[20,29]<-MAB.rpath.params$diet[20,29]+0.005
+# MAB.rpath.params$diet[Group == 'RedHake', OtherDemersals := OtherDemersals - 0.01]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', OtherDemersals := OtherDemersals + 0.01]
 
-# ## OtherDemersals: RedHake -.5%, Macrobenthos +.5%
-# MAB.rpath.params$diet[33,29]<-MAB.rpath.params$diet[33,29]-0.005
-# MAB.rpath.params$diet[20,29]<-MAB.rpath.params$diet[20,29]+0.005
-MAB.rpath.params$diet[Group == 'RedHake', OtherDemersals := OtherDemersals - 0.01]
-MAB.rpath.params$diet[Group == 'Macrobenthos', OtherDemersals := OtherDemersals + 0.01]
+# ### SmPelagics -------------SKG CHANGED NOT NEEDED FOR BALANCE-----------------------
+# ## Relieve predation pressure on SmPelagics
+# ## SpinyDogfish: SmPelagics -10%, Macrobenthos +10%
+# # MAB.rpath.params$diet[41,44]<-MAB.rpath.params$diet[41,44]-0.1
+# # MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.1
+# MAB.rpath.params$diet[Group == 'SmPelagics', SpinyDogfish := SpinyDogfish - 0.1]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.1]
+# 
+# ## Bluefish: SmPelagics -10%, Macrobenthos +10%
+# # MAB.rpath.params$diet[41,10]<-MAB.rpath.params$diet[41,10]-0.1
+# # MAB.rpath.params$diet[20,10]<-MAB.rpath.params$diet[20,10]+0.1
+# MAB.rpath.params$diet[Group == 'SmPelagics', Bluefish := Bluefish - 0.1]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Bluefish := Bluefish + 0.1]
+# 
+# ## SilverHake: SmPelagics -10%, Macrobenthos +10%
+# # MAB.rpath.params$diet[41,38]<-MAB.rpath.params$diet[41,38]-0.1
+# # MAB.rpath.params$diet[20,38]<-MAB.rpath.params$diet[20,38]+0.1
+# MAB.rpath.params$diet[Group == 'SmPelagics', SilverHake := SilverHake - 0.1]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SilverHake := SilverHake + 0.1]
+# 
+# ## Weakfish: SmPelagics -20%, Macrobenthos +20%
+# # MAB.rpath.params$diet[41,46]<-MAB.rpath.params$diet[41,46]-0.2
+# # MAB.rpath.params$diet[20,46]<-MAB.rpath.params$diet[20,46]+0.2
+# MAB.rpath.params$diet[Group == 'SmPelagics', Weakfish := Weakfish - 0.2]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Weakfish := Weakfish + 0.2]
+# 
+# ## SummerFlounder: SmPelagics -10%, Macrobenthos +10%
+# # MAB.rpath.params$diet[41,45]<-MAB.rpath.params$diet[41,45]-0.1
+# # MAB.rpath.params$diet[20,45]<-MAB.rpath.params$diet[20,45]+0.1
+# MAB.rpath.params$diet[Group == 'SmPelagics', SummerFlounder := SummerFlounder - 0.1]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', SummerFlounder := SummerFlounder + 0.1]
+# 
+# ## AtlCroaker: SmPelagics -10%, Macrobenthos +10%
+# # MAB.rpath.params$diet[41,4]<-MAB.rpath.params$diet[41,4]-0.1
+# # MAB.rpath.params$diet[20,4]<-MAB.rpath.params$diet[20,4]+0.1
+# MAB.rpath.params$diet[Group == 'SmPelagics', AtlCroaker := AtlCroaker - 0.1]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', AtlCroaker := AtlCroaker + 0.1]
+# 
+# ## Cod: SmPelagics -10%, Macrobenthos +10%
+# # MAB.rpath.params$diet[41,12]<-MAB.rpath.params$diet[41,12]-0.1
+# # MAB.rpath.params$diet[20,12]<-MAB.rpath.params$diet[20,12]+0.1
+# MAB.rpath.params$diet[Group == 'SmPelagics', Cod := Cod - 0.1]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Cod := Cod + 0.1]
 
-### SmPelagics ---------------------
-## Relieve predation pressure on SmPelagics
-## SpinyDogfish: SmPelagics -10%, Macrobenthos +10%
-# MAB.rpath.params$diet[41,44]<-MAB.rpath.params$diet[41,44]-0.1
-# MAB.rpath.params$diet[20,44]<-MAB.rpath.params$diet[20,44]+0.1
-MAB.rpath.params$diet[Group == 'SmPelagics', SpinyDogfish := SpinyDogfish - 0.1]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.1]
+# ### OtherShrimps ------------SKG CHANGED NOT NEEDED FOR BALANCE------------------------
+# ## Relieve predation pressure on OtherShrimps
+# ## Loligo: OtherShrimps -2%, Macrobenthos +2%
+# # MAB.rpath.params$diet[30,20]<-MAB.rpath.params$diet[30,20]-0.02
+# # MAB.rpath.params$diet[20,20]<-MAB.rpath.params$diet[20,20]+0.02
+# MAB.rpath.params$diet[Group == 'OtherShrimps', Loligo := Loligo - 0.02]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Loligo := Loligo + 0.02]
+# 
+# ### Windowpane
+# ## Relieve predation pressure on Windowpane
+# ## Bluefish: Windowpane -1%, Macrobenthos +1%
+# # MAB.rpath.params$diet[46,10]<-MAB.rpath.params$diet[46,10]-0.01
+# # MAB.rpath.params$diet[20,10]<-MAB.rpath.params$diet[20,10]+0.01
+# MAB.rpath.params$diet[Group == 'Windowpane', Bluefish := Bluefish - 0.01]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Bluefish := Bluefish + 0.01]
+# 
+# ## Loligo: Butterfish -1.5%, Macrobenthos +1.5%
+# # MAB.rpath.params$diet[10,20]<-MAB.rpath.params$diet[10,20]-0.015
+# # MAB.rpath.params$diet[20,20]<-MAB.rpath.params$diet[20,20]+0.015
+# MAB.rpath.params$diet[Group == 'Butterfish', Loligo := Loligo - 0.015]
+# MAB.rpath.params$diet[Group == 'Macrobenthos', Loligo := Loligo + 0.015]
 
-## Bluefish: SmPelagics -10%, Macrobenthos +10%
-# MAB.rpath.params$diet[41,10]<-MAB.rpath.params$diet[41,10]-0.1
-# MAB.rpath.params$diet[20,10]<-MAB.rpath.params$diet[20,10]+0.1
-MAB.rpath.params$diet[Group == 'SmPelagics', Bluefish := Bluefish - 0.1]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Bluefish := Bluefish + 0.1]
 
-## SilverHake: SmPelagics -10%, Macrobenthos +10%
-# MAB.rpath.params$diet[41,38]<-MAB.rpath.params$diet[41,38]-0.1
-# MAB.rpath.params$diet[20,38]<-MAB.rpath.params$diet[20,38]+0.1
-MAB.rpath.params$diet[Group == 'SmPelagics', SilverHake := SilverHake - 0.1]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SilverHake := SilverHake + 0.1]
-
-## Weakfish: SmPelagics -20%, Macrobenthos +20%
-# MAB.rpath.params$diet[41,46]<-MAB.rpath.params$diet[41,46]-0.2
-# MAB.rpath.params$diet[20,46]<-MAB.rpath.params$diet[20,46]+0.2
-MAB.rpath.params$diet[Group == 'SmPelagics', Weakfish := Weakfish - 0.2]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Weakfish := Weakfish + 0.2]
-
-## SummerFlounder: SmPelagics -10%, Macrobenthos +10%
-# MAB.rpath.params$diet[41,45]<-MAB.rpath.params$diet[41,45]-0.1
-# MAB.rpath.params$diet[20,45]<-MAB.rpath.params$diet[20,45]+0.1
-MAB.rpath.params$diet[Group == 'SmPelagics', SummerFlounder := SummerFlounder - 0.1]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SummerFlounder := SummerFlounder + 0.1]
-
-## AtlCroaker: SmPelagics -10%, Macrobenthos +10%
-# MAB.rpath.params$diet[41,4]<-MAB.rpath.params$diet[41,4]-0.1
-# MAB.rpath.params$diet[20,4]<-MAB.rpath.params$diet[20,4]+0.1
-MAB.rpath.params$diet[Group == 'SmPelagics', AtlCroaker := AtlCroaker - 0.1]
-MAB.rpath.params$diet[Group == 'Macrobenthos', AtlCroaker := AtlCroaker + 0.1]
-
-## Cod: SmPelagics -10%, Macrobenthos +10%
-# MAB.rpath.params$diet[41,12]<-MAB.rpath.params$diet[41,12]-0.1
-# MAB.rpath.params$diet[20,12]<-MAB.rpath.params$diet[20,12]+0.1
-MAB.rpath.params$diet[Group == 'SmPelagics', Cod := Cod - 0.1]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Cod := Cod + 0.1]
-
-### OtherShrimps ---------------------
-## Relieve predation pressure on OtherShrimps
-## Loligo: OtherShrimps -2%, Macrobenthos +2%
-# MAB.rpath.params$diet[30,20]<-MAB.rpath.params$diet[30,20]-0.02
-# MAB.rpath.params$diet[20,20]<-MAB.rpath.params$diet[20,20]+0.02
-MAB.rpath.params$diet[Group == 'OtherShrimps', Loligo := Loligo - 0.02]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Loligo := Loligo + 0.02]
-
-### Windowpane
-## Relieve predation pressure on Windowpane
-## Bluefish: Windowpane -1%, Macrobenthos +1%
-# MAB.rpath.params$diet[46,10]<-MAB.rpath.params$diet[46,10]-0.01
-# MAB.rpath.params$diet[20,10]<-MAB.rpath.params$diet[20,10]+0.01
-MAB.rpath.params$diet[Group == 'Windowpane', Bluefish := Bluefish - 0.01]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Bluefish := Bluefish + 0.01]
-
-## Loligo: Butterfish -1.5%, Macrobenthos +1.5%
-# MAB.rpath.params$diet[10,20]<-MAB.rpath.params$diet[10,20]-0.015
-# MAB.rpath.params$diet[20,20]<-MAB.rpath.params$diet[20,20]+0.015
-MAB.rpath.params$diet[Group == 'Butterfish', Loligo := Loligo - 0.015]
-MAB.rpath.params$diet[Group == 'Macrobenthos', Loligo := Loligo + 0.015]
-
-### Weakfish ---------------------
-## Relieve predation pressure on Weakfish
-## SW added
-## SouthernDemersals: Weakfish -4%, Macrobenthos +4%
-# MAB.rpath.params$diet[45,43]<-MAB.rpath.params$diet[45,43]-0.04
-# MAB.rpath.params$diet[20,43]<-MAB.rpath.params$diet[20,43]+0.04
-MAB.rpath.params$diet[Group == 'Weakfish', SouthernDemersals := SouthernDemersals - 0.04]
-MAB.rpath.params$diet[Group == 'Macrobenthos', SouthernDemersals := SouthernDemersals + 0.04]
-
-### OtherSkates ---------------------
-#Relieve predation on OtherSkates
-#Goosefish: OtherSkates -3%, LittleSkate +3%
-MAB.rpath.params$diet[Group=="OtherSkates",Goosefish := Goosefish - 0.03]
-MAB.rpath.params$diet[Group=="LittleSkate",Goosefish := Goosefish + 0.03]
-
-#Macrobenthos: OtherSkates -0.004%, Megabenthos +0.004%
-MAB.rpath.params$diet[Group=="OtherSkates",Macrobenthos := Macrobenthos-0.00004]
-MAB.rpath.params$diet[Group=="Megabenthos",Macrobenthos := Macrobenthos+0.00004]
-
-#Relieve predation on OceanPout
-#Bluefish: OceanPout -2.5%, AtlMenhaden +2.5%
-MAB.rpath.params$diet[Group=="OceanPout",Bluefish := Bluefish - 0.025]
-MAB.rpath.params$diet[Group=="AtlMenhaden",Bluefish := Bluefish + 0.025]
-
-#SpinyDogfish: OceanPout -0.4%, SmPelagics +0.4%
-MAB.rpath.params$diet[Group=="OceanPout",SpinyDogfish := SpinyDogfish - 0.004]
-MAB.rpath.params$diet[Group=="SmPelagics",SpinyDogfish := SpinyDogfish + 0.004]
-
-## Relieve predation pressure on Mesopelagics
-# SW added
-#Illex: Mesopelagics -0.9%, Butterfish +0.9%
-MAB.rpath.params$diet[Group=="Mesopelagics", Illex := Illex - 0.009]
-MAB.rpath.params$diet[Group=="Butterfish",Illex := Illex + 0.009]
-
-#Loligo: Mesopelagics -0.9%, Butterfish +0.9%
-MAB.rpath.params$diet[Group=="Mesopelagics", Loligo := Loligo - 0.009]
-MAB.rpath.params$diet[Group=="Butterfish",Loligo := Loligo + 0.009]
-
-#OtherCephalopods: Mesopelagics -0.9%, Butterfish +0.9%
-MAB.rpath.params$diet[Group=="Mesopelagics", OtherCephalopods := OtherCephalopods - 0.009]
-MAB.rpath.params$diet[Group=="Butterfish",OtherCephalopods := OtherCephalopods + 0.009]
+# ### OtherSkates --------SKG CHANGED not needed for balance-------------
+# #Relieve predation on OtherSkates
+# #Goosefish: OtherSkates -3%, LittleSkate +3%
+# MAB.rpath.params$diet[Group=="OtherSkates",Goosefish := Goosefish - 0.03]
+# MAB.rpath.params$diet[Group=="LittleSkate",Goosefish := Goosefish + 0.03]
+# 
+# #Macrobenthos: OtherSkates -0.004%, Megabenthos +0.004%
+# MAB.rpath.params$diet[Group=="OtherSkates",Macrobenthos := Macrobenthos-0.00004]
+# MAB.rpath.params$diet[Group=="Megabenthos",Macrobenthos := Macrobenthos+0.00004]
+# 
+# #Relieve predation on OceanPout
+# #Bluefish: OceanPout -2.5%, AtlMenhaden +2.5%
+# MAB.rpath.params$diet[Group=="OceanPout",Bluefish := Bluefish - 0.025]
+# MAB.rpath.params$diet[Group=="AtlMenhaden",Bluefish := Bluefish + 0.025]
+# 
+# #SpinyDogfish: OceanPout -0.4%, SmPelagics +0.4%
+# MAB.rpath.params$diet[Group=="OceanPout",SpinyDogfish := SpinyDogfish - 0.004]
+# MAB.rpath.params$diet[Group=="SmPelagics",SpinyDogfish := SpinyDogfish + 0.004]
+# 
+# ## Relieve predation pressure on Mesopelagics
+# # SW added
+# #Illex: Mesopelagics -0.9%, Butterfish +0.9%
+# MAB.rpath.params$diet[Group=="Mesopelagics", Illex := Illex - 0.009]
+# MAB.rpath.params$diet[Group=="Butterfish",Illex := Illex + 0.009]
+# 
+# #Loligo: Mesopelagics -0.9%, Butterfish +0.9%
+# MAB.rpath.params$diet[Group=="Mesopelagics", Loligo := Loligo - 0.009]
+# MAB.rpath.params$diet[Group=="Butterfish",Loligo := Loligo + 0.009]
+# 
+# #OtherCephalopods: Mesopelagics -0.9%, Butterfish +0.9%
+# MAB.rpath.params$diet[Group=="Mesopelagics", OtherCephalopods := OtherCephalopods - 0.009]
+# MAB.rpath.params$diet[Group=="Butterfish",OtherCephalopods := OtherCephalopods + 0.009]
 
 # Check for balance -------------------------------------------------------
 #add data pedigree

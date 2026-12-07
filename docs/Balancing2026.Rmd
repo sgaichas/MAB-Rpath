@@ -56,7 +56,35 @@ This leaves 18 groups (5 of them MAFMC managed species):
        
 The original balancing script does all the biomass adjustments first, then PB, QB, and diet adjustments. Increases in the original model to summer flounder and scup took them well above what the assessment B was (I haven't compared bluefish and black sea bass but it may be true for them as well). It would be nice not to have to do this. 
 
-We could first examine the PB and QB parameters for the MAFMC (and other) stocks and then predation mortality of each. The goal is to bring the PB and QB parameters in line with life history, since the base parameters are from another model. Sarah W already did some of this so I can move that up.
+We could first examine the PB and QB parameters for the MAFMC (and other) stocks and then predation mortality of each. The goal is to bring the PB and QB parameters in line with life history, since the base parameters are from another model. Sarah W already did some of this so I have moved that up before doing any further changes to B.
+
+Some initial PB and QB parameters have a source of NWACS listed in the `data/MAB_params.Rdata` file but do not match the parameters listed in the NWACS documentation. 
+
+See the balancing script for notes on bluefish and Atlantic mackerel. 
+
+After only one change to set Atlantic mackerel PB=NWACS, the following groups are out of balance:
+
+      AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   GelZooplankton      
+      Megabenthos   OceanPout             Scup           Sharks       SilverHake   SummerFlounder         Weakfish       
+      Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
+      
+We have added lobster and megabenthos but little skate and odontocetes are now ok. This model is `topdownplus2__PBQB_MAB_Rpath_2026.Rdata`
+
+From here I have kept some of the balancing decisions from the original model:
+
+*  B increases for weakfish, gelatinous zooplankton (justified by assessment and prebal diagnostics).  
+*  B increases for ocean pout, winter skate, windowpane, little skate, winter flounder, sea scallop, and river herring (some justified by the GB Lucey model). 
+*  Diet changes that relieved pressure on silver hake, and weakfish.   
+
+I changed the following balancing decisions from the original model:
+
+*  I changed the B estimate for Atlantic menhaden to reflect the assessment estimate for the 1980s. The assessment estimates about 1.3 million metric tons coastwide, I assumed 40% of that was in the MAB.
+*  I did not decrease spiny dogfish biomass as in the original model, instead increasing the discards to reflect discard estimates for the 1980s when discards were 2.5 times landings.
+*  I did not increase odontocetes biomass as in the original model. I removed spiny dogfish predation on odontocetes because I could not confirm it. There is no spiny dogfish predation on odontocetes in the NWACS model.
+
+
+
+
 
 The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
 
