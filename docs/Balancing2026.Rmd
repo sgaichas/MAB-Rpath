@@ -82,8 +82,19 @@ I changed the following balancing decisions from the original model:
 *  I did not decrease spiny dogfish biomass as in the original model, instead increasing the discards to reflect discard estimates for the 1980s when discards were 2.5 times landings.
 *  I did not increase odontocetes biomass as in the original model. I removed spiny dogfish predation on odontocetes because I could not confirm it. There is no spiny dogfish predation on odontocetes in the NWACS model.
 
+At this stage the following groups are out of balance:
 
+    AmLobster      AtlMackerel     BlackSeaBass       Bluefish      Megabenthos     Scup    Sharks   SummerFlounder 
+    
+This model is called `sevenstillout_MAB_Rpath_2026.Rdata`
 
+Next steps:
+
+I have not yet cut macrobenthos in half as in the original model, and reassigned a bunch of predation on Atlantic mackerel to this group. The current B is in line with the NWACS and EMAX B estimates but the group is producing a lot of mortality for American lobster which are out of balance. 
+
+The next decision is whether macrobenthos and megabenthos should be eating any fish. NWACS does not have these groups eat fish. I may at the very least 0 out their diet of MAFMC managed species. 
+
+I have not yet increased the B of any other groups to balance them, which is how the MAFMC managed species above were originally balanced.
 
 
 The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 

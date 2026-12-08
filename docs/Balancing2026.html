@@ -11,7 +11,7 @@
 
 <meta name="author" content="Sarah Gaichas" />
 
-<meta name="date" content="2026-12-02" />
+<meta name="date" content="2026-12-07" />
 
 <title>Balancing rationale 2026</title>
 
@@ -352,7 +352,7 @@ display: none;
 
 <h1 class="title toc-ignore">Balancing rationale 2026</h1>
 <h4 class="author">Sarah Gaichas</h4>
-<h4 class="date">2026-12-02</h4>
+<h4 class="date">2026-12-07</h4>
 
 </div>
 
@@ -416,7 +416,64 @@ them as well). It would be nice not to have to do this.</p>
 other) stocks and then predation mortality of each. The goal is to bring
 the PB and QB parameters in line with life history, since the base
 parameters are from another model. Sarah W already did some of this so I
-can move that up.</p>
+have moved that up before doing any further changes to B.</p>
+<p>Some initial PB and QB parameters have a source of NWACS listed in
+the <code>data/MAB_params.Rdata</code> file but do not match the
+parameters listed in the NWACS documentation.</p>
+<p>See the balancing script for notes on bluefish and Atlantic
+mackerel.</p>
+<p>After only one change to set Atlantic mackerel PB=NWACS, the
+following groups are out of balance:</p>
+<pre><code>  AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   GelZooplankton      
+  Megabenthos   OceanPout             Scup           Sharks       SilverHake   SummerFlounder         Weakfish       
+  Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
+  </code></pre>
+<p>We have added lobster and megabenthos but little skate and
+odontocetes are now ok. This model is
+<code>topdownplus2__PBQB_MAB_Rpath_2026.Rdata</code></p>
+<p>From here I have kept some of the balancing decisions from the
+original model:</p>
+<ul>
+<li>B increases for weakfish, gelatinous zooplankton (justified by
+assessment and prebal diagnostics).<br />
+</li>
+<li>B increases for ocean pout, winter skate, windowpane, little skate,
+winter flounder, sea scallop, and river herring (some justified by the
+GB Lucey model).</li>
+<li>Diet changes that relieved pressure on silver hake, and
+weakfish.</li>
+</ul>
+<p>I changed the following balancing decisions from the original
+model:</p>
+<ul>
+<li>I changed the B estimate for Atlantic menhaden to reflect the
+assessment estimate for the 1980s. The assessment estimates about 1.3
+million metric tons coastwide, I assumed 40% of that was in the
+MAB.</li>
+<li>I did not decrease spiny dogfish biomass as in the original model,
+instead increasing the discards to reflect discard estimates for the
+1980s when discards were 2.5 times landings.</li>
+<li>I did not increase odontocetes biomass as in the original model. I
+removed spiny dogfish predation on odontocetes because I could not
+confirm it. There is no spiny dogfish predation on odontocetes in the
+NWACS model.</li>
+</ul>
+<p>At this stage the following groups are out of balance:</p>
+<pre><code>AmLobster      AtlMackerel     BlackSeaBass       Bluefish      Megabenthos     Scup    Sharks   SummerFlounder </code></pre>
+<p>This model is called
+<code>sevenstillout_MAB_Rpath_2026.Rdata</code></p>
+<p>Next steps:</p>
+<p>I have not yet cut macrobenthos in half as in the original model, and
+reassigned a bunch of predation on Atlantic mackerel to this group. The
+current B is in line with the NWACS and EMAX B estimates but the group
+is producing a lot of mortality for American lobster which are out of
+balance.</p>
+<p>The next decision is whether macrobenthos and megabenthos should be
+eating any fish. NWACS does not have these groups eat fish. I may at the
+very least 0 out their diet of MAFMC managed species.</p>
+<p>I have not yet increased the B of any other groups to balance them,
+which is how the MAFMC managed species above were originally
+balanced.</p>
 <p>The main predators of scup were dogfish, weakfish, summer flounder,
 and goosefish, all of which were increased. Summer flounder had a hign
 M0 suggesting its biomass was increased too much.</p>

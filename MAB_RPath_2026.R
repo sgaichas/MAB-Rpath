@@ -606,6 +606,13 @@ MAB.rpath.params$diet[Group == 'Macrobenthos', Goosefish := Goosefish + 0.07]
 MAB.rpath.params$diet[Group == 'SilverHake', SpinyDogfish := SpinyDogfish - 0.015]
 MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.015]
 
+MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+MAB.rpath
+
+save(MAB.rpath, file = "outputs/sevenstillout_MAB_Rpath_2026.RData")
+save(MAB.rpath.params, file = "outputs/sevenstillout_MAB_params_Rpath_2026.RData")
+
+
 # ### Macrobenthos -----------SKG CHANGED------------------------------------------------
 # #Decrease Macrobenthos biomass
 # NWACS and EMAX have this in the 80-100 range and we are at 91
@@ -614,8 +621,6 @@ MAB.rpath.params$diet[Group == 'Macrobenthos', SpinyDogfish := SpinyDogfish + 0.
 # MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 45]
 
 
-MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
-MAB.rpath
 
 
 ### High profile and MAFMC species changes 
