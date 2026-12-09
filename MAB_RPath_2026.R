@@ -691,8 +691,17 @@ MAB.rpath.params$diet[Group == 'Megabenthos', Megabenthos := 0.02404645 + 0.0142
 MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
 MAB.rpath
 
+save(MAB.rpath, file = "outputs/SCOQpredation_MAB_Rpath_2026.RData")
+save(MAB.rpath.params, file = "outputs/SCOQpredation_MAB_params_Rpath_2026.RData")
 
 ### High profile and MAFMC species changes 
+
+### AtlMackerel ----------------------CHANGED SKG--------------------------
+## Increase biomass by 16x (Lucey, Buccheister et al.)
+# Bucheister q-corrected biomass was 0.358 mt/km2, just use that
+# MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
+#MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
+MAB.rpath.params$model[Group=="AtlMackerel",Biomass := 0.358]
 
 
 ### BlackSeaBass -------------------CHANGED SKG-----------------------------
@@ -706,12 +715,6 @@ MAB.rpath
 # MAB.rpath.params$model$Biomass[34]<-MAB.rpath.params$model$Biomass[34]*4
 #MAB.rpath.params$model[Group == 'Scup', Biomass := Biomass * 4]
 
-### AtlMackerel ----------------------CHANGED SKG--------------------------
-## Increase biomass by 16x (Lucey, Buccheister et al.)
-# Bucheister q-corrected biomass was 0.358 mt/km2, just use that
-# MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
-#MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
-MAB.rpath.params$model[Group=="AtlMackerel",Biomass := 0.358]
 
 ### SummerFlounder -------------------CHANGED SKG--------------------------
 ## Increase biomass by 2.75x (In line with assessment value)

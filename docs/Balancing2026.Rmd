@@ -65,14 +65,14 @@ Some initial PB and QB parameters have a source of NWACS listed in the `data/MAB
 
 See the balancing script for notes on bluefish and Atlantic mackerel. 
 
-After only one change to set Atlantic mackerel PB=NWACS, the following 21 groups are out of balance:
+After applying Sarah W's PB and QB changes first and making only one change to set Atlantic mackerel PB=NWACS, the following 21 groups are out of balance:
 
       AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   
       GelZooplankton      Megabenthos   OceanPout       RedHake       Scup                 Sharks       
       SilverHake   SummerFlounder         Weakfish       Windowpane   WinterFlounder      WinterSkate     
       AtlMenhaden 
 
-We have added lobster and megabenthos but little skate and odontocetes are now ok. This model is `topdownplus2__PBQB_MAB_Rpath_2026.Rdata`
+We have added megabenthos and red hake, but little skate and odontocetes are now ok. This model is `topdownplus2__PBQB_MAB_Rpath_2026.Rdata`
 
 From here I have kept some of the balancing decisions from the original model:
 
@@ -86,16 +86,16 @@ I changed the following balancing decisions from the original model:
 *  I did not decrease spiny dogfish biomass as in the original model, instead increasing the discards to reflect discard estimates for the 1980s when discards were 2.5 times landings.
 *  I did not increase odontocetes biomass as in the original model. I removed spiny dogfish predation on odontocetes because I could not confirm it. There is no spiny dogfish predation on odontocetes in the NWACS model.
 
-At this stage the following groups are out of balance:
+At this stage the following 9 groups are out of balance:
 
       AmLobster      AtlMackerel     BlackSeaBass         Bluefish      Megabenthos          RedHake             
       Scup           Sharks          SummerFlounder 
      
-This model is called `sevenstillout_MAB_Rpath_2026.Rdata` because I can't count
+This model is called `sevenstillout_MAB_Rpath_2026.Rdata` because I can't count.
 
 Next steps:
 
-I have not yet cut macrobenthos in half as in the original model, and reassigned a bunch of predation on Atlantic mackerel to this group. The current B is in line with the NWACS and EMAX B estimates but the group is producing a lot of mortality for American lobster which are out of balance. 
+I have not yet cut macrobenthos in half as in the original model, nor reassigned a bunch of predation on Atlantic mackerel to this group. The current B is in line with the NWACS and EMAX B estimates but the group is producing a lot of mortality for American lobster which are out of balance. 
 
 The next decision is whether macrobenthos and megabenthos should be eating any fish. NWACS does not have these groups eat fish. Apparently the fish in the current MAB Rpath diet is coming from EMAX. The [EMAX documentation](https://repository.library.noaa.gov/view/noaa/5277) lacks a final diet matrix for any of the regions and does not contain any rationale for the diet composition for these benthic groups. I may at the very least 0 out their diet of MAFMC managed species, or I could follow NWACS and take out all fish components of the diet.
 
@@ -103,7 +103,7 @@ Decision: take out all fish consumption by macrobenthos first. This will not sol
 
 Here I sum the fish proportions of original macrobenthos diet, they are minor:
 
-```{r}
+```{r eval=FALSE}
 macrodietorig <- MAB.rpath.params$diet |>
   as.data.frame() |>
   dplyr::select(Prey=Group, "Macrobenthos") |>
@@ -168,18 +168,21 @@ macrodiet <- macrodietorig |>
 
 Also I'm noticing that macrobenthos do not eat surfclam or ocean quahog but they do eat Atlantic scallop. These  MAFMC managed species were originally in the megabenthos - filterers EMAX and NWACS groups along with scallops. It looks like no predation from benthos was applied to surfclam and ocean quahog when the MAB model was expanded to have these separated so I will add in macrobenthos feeding on surfclam and ocean quahog. 
 
-This mistake extends to lobster diets and megabenthos diet as well. I will make corrections to lobster and macrobenthos diet in the balancing script but the megabenthos diet has to completely change because it formerly averaged the diets of filterers and other megabenthos which have completely different diets. 
+This mistake extends to lobster diet and megabenthos diet as well. I will make corrections to lobster and macrobenthos diet in the balancing script but the megabenthos diet has to completely change because it formerly averaged the diets of filterers and other megabenthos which have completely different diets, and no filterers beyond our three commercial bivalve groups are left. Changes were made to the file `MAB_diet.R` to update the base megabenthos diet to reflect the Megabenthos- other group in EMAX. 
 
+Once this was done, Surfclam and OceanQuahog have predation mortality from other benthos. Ocean Quahog proportions in diet had to be reduced because they have far lower PB and QB parameters (in line with their very long life--though a higher PB may be warranted because they have such a young/small age at maturity) than SurfClam. I think it is also justifiable to have a lower proportion of predation on Ocean Quahog due to their deeper distribution. Would they overlap perfectly with Lobster or the other suites of benthic invertebrates? Perhaps not. Remaining diet proportions reverted to Megabenthos where they were attributed in the first place. That additional predation also balanced Megabenthos as a bonus. 
 
+This model is called `SCOQpredation_MAB_Rpath_2026.Rdata` and it has the following 7 groups out of balance:
+
+       AmLobster      AtlMackerel     BlackSeaBass    Bluefish    Scup    Sharks   SummerFlounder 
+       
+In the original model, cutting Macrobenthos B in half balanced Lobster. Macrobenthos is the leading cause of mortality for them, followe by megabenthos and then trap fisheries. We may be able to do something less severe for balance here. 
 
 I have not yet increased the B of any other groups to balance them, which is how the MAFMC managed species above were originally balanced.
 
 Here are detailed rationales for the MAFMC managed species adjustments for our runs. 
 
-For Atlantic mackerel, I will use the NWACS B value of 0.358 t/km2. This is similar to the value in the original MAB Rpath that was achieved by multiplying input data by 16 but has a clearer rationale. This results in a B of 40055 t in the MAB (and 88304 t for the full NWACS region). The most recent [Atlantic mackerel assessment](https://www.mafmc.org/s/e_Northwest_Atlantic_Mackerel_Update_2025.pdf) estimated stockwide SSB to range between an SSBmsy of 169000 t in 1980 to around 400000 t in 1985. The full stock range extends beyond the MAB so using the NWACS density estimate in the MAB likely represents a conservative estimate of Atlantic mackerel biomass and possibly an underestimate for the early 1980s. Because the stock has been at low levels recently, keeping this B at the NWACS level may better represent current conditions for our 
-
-
-The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
+For Atlantic mackerel, I started with the NWACS B value of 0.358 t/km2. This is similar to the value in the original MAB Rpath that was achieved by multiplying input data by 16 but has a clearer rationale. This results in a B of 40055 t in the MAB (and 88304 t for the full NWACS region). The most recent [Atlantic mackerel assessment](https://www.mafmc.org/s/e_Northwest_Atlantic_Mackerel_Update_2025.pdf) estimated stockwide SSB to range between an SSBmsy of 169000 t in 1980 to around 400000 t in 1985. The full stock range extends beyond the MAB so using the NWACS density estimate in the MAB likely represents a conservative estimate of Atlantic mackerel biomass and probably an underestimate for the early 1980s. This suggests increasing the B value further would be OK to achieve balance, and I would rather do that than take away all the predation on mackerel that comes from diet data. 
 
 This code lets me check sources of mortality for a species. It is modified from Sean Lucey's prebal functions, from [GBRpath repo](https://github.com/NOAA-EDAB/GBRpath/blob/master/R/PreBal.R) to include M0:
 
@@ -221,6 +224,46 @@ mafmc <- c("AtlMackerel",
 # mafmcmort <- purrr::map_dfr(mafmc, sppmort)
 
 ```
+
+Running this without changing diets but keeping the NWACS biomass estimate, mortality for mackerel is as follows: 
+
+```
+> sppmort("AtlMackerel")
+          Group            variable         value        type
+         <char>              <fctr>         <num>      <char>
+ 1: AtlMackerel     M2.SpinyDogfish  6.395761e-01   predation
+ 2: AtlMackerel    M2.OtherPelagics  3.332687e-01   predation
+ 3: AtlMackerel       M2.SilverHake  1.493220e-01   predation
+ 4: AtlMackerel         M2.Bluefish  4.125054e-02   predation
+ 5: AtlMackerel   M2.SummerFlounder  3.958319e-02   predation
+ 6: AtlMackerel        M2.Goosefish  3.528662e-02   predation
+ 7: AtlMackerel        Recreational  3.339898e-02     fishery
+ 8: AtlMackerel             SM Mesh  2.978280e-02     fishery
+ 9: AtlMackerel   M2.GelZooplankton  2.666772e-02   predation
+10: AtlMackerel           M2.Loligo  1.432599e-02   predation
+11: AtlMackerel          M2.RedHake  1.173988e-02   predation
+12: AtlMackerel             LG Mesh  1.069077e-02     fishery
+13: AtlMackerel      M2.WinterSkate  9.879647e-03   predation
+14: AtlMackerel             Pelagic  6.484495e-03     fishery
+15: AtlMackerel          Fixed Gear  5.923165e-03     fishery
+16: AtlMackerel      M2.Odontocetes  5.778075e-03   predation
+17: AtlMackerel              M2.Cod  4.378642e-03   predation
+18: AtlMackerel    M2.SmoothDogfish  3.986016e-03   predation
+19: AtlMackerel     M2.BaleenWhales  2.804650e-03   predation
+20: AtlMackerel            M2.Illex  2.266261e-03   predation
+21: AtlMackerel M2.OtherCephalopods  1.789810e-03   predation
+22: AtlMackerel         M2.SeaBirds  1.692933e-03   predation
+23: AtlMackerel   M2.OtherDemersals  3.929651e-04   predation
+24: AtlMackerel           M2.Sharks  3.487514e-04   predation
+25: AtlMackerel           HMS Fleet  1.445717e-04     fishery
+26: AtlMackerel              M2.HMS  1.359940e-04   predation
+27: AtlMackerel                Trap  4.052652e-06     fishery
+28: AtlMackerel        Other Dredge  5.662108e-07       other
+29: AtlMackerel                  M0 -8.609039e-01 unaccounted
+```
+
+
+The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
 
 
 
