@@ -333,18 +333,124 @@ Bluefish were estimated to have a much higher biomass in the 1980s relative to n
 
 The summer flounder assessment starts in 1982 so the early 80s are a 3 year mean of `r meanSSB80s_SF`. The MAB Rpath summer flounder starting B is 0.982033 or 10988 t in the MAB and the original model balance adjustment multiplying by 2.75 to 30215 t is higher than coastwide assessment SSB 1982-1985 mean of 26216. NWACS had a summer flounder B of 0.168 t/km2 for the full shelf from NC to ME.  If we assume 85% of the assessed summer flounder B is in the MAB, we get a cap of 22294 t or 0.199 t/km2.
 
-This balances summer flounder with an EE of 0.9885976... maybe not enough room to maneuver but lets see what happens.
+This balances summer flounder with an EE of 0.9885976... that will not be robust to further changes so for now we'll bump summer flounder B up to 0.21 (23496 t). This assumes nearly 90% of assessed summer flounder SSB is in the MAB. We include immature fish while SSB does not. 
 
 The bluefish assessment starts in 1985 so the mean of that period for the coastwide stock is the highest assessment B of `r meanSSB80s_BF`. The MAB Rpath bluefish starting B is 0.2447548 or 27385 t for the region. The original model balance multiplied this value by 4 resulting in 109539 t just for the MAB. Given that the bluefish assessment covers Florida to Maine, in addition to the 1985 number being the highest assessed SSB in the entire time series, this may be scaling up too much. For menhaden, another coastwide stock, we assumed 40% of the stock was in the MAB so lacking other information we can apply the same cap here and see if we can make 78434 t work, around 0.701 t/km2.
 
 This does not quite balance bluefish. Silverhake, ocean pout, and windowpane also go out of balance. Atlantic mackerel remains balanced at its cap B of 0.895 with the adjustment to otherpelagics diet. 
 
-I'm restoring the original model changes to relieve predation pressure on ocean pout (doesnt quite)
+To get bluefish balanced we bump up to 0.8 t/km2 or 89509 t (the equivalent of assuming 45% of the 1985 SSB is in the MAB). This is high but within the range given by the assessment. 
+
+The next step is to deal with the data poor apex predator group sharks. The original model multiplied input shark B by 3.15x. However, the combined sharks groups in the balanced NWACS are 0.008 + 0.016, and EMAX sharks groups were 0.027 or 0.036 between the MAB and SNE models. Starting sharks B in this model is already 0.06686477 without multiplying. The primary source of mortality is the recreational fishery and other fisheries, as well as sharks. After experimenting the smallest multiplier I could get away with was 2.8, a slight improvement. This is 0.1872214 t/km2 or 20947 t of sharks in the MAB. I have no reference to comapare this to. Balancing sharks also required a reduction of the recreational fishery catch as in the original model; I used the same one, dropping rec shark catch to 85% of the input value. The uncertainty in MRIP data is high but there is recreational catch of sharks, so we are keeping the original assumption for lack of better information.
+
+Following these changes to top predators, and the diet change for Atlantic mackerel balancing, the small pelagics group also became unbalanced. Therefore, I reinstated the original model balance assumptions that top-down balanced small pelagics. I also restored the original model changes to relieve predation pressure on ocean pout and windowpane, which brought both of these groups back into balance. 
+
+This model is called `toppredsplus_MAB_Rpath_2026.RData` and it has 4 groups out of balance:
+
+     AmLobster   BlackSeaBass           Scup     SilverHake 
+     
+The solution for lobster is likely scaling down macrobenthos but I'll do that last. 
+     
+Lets look at assessment info for black sea bass, scup, and silverhake to adjust them.
+
+```{r}
+# BSB
+ss_bsb <- stocksmart::stock_assessment_data |> 
+  dplyr::filter(stock_name=="Black sea bass - Mid-Atlantic Coast",
+                assessment_year == 2025,
+                metric == "Abundance"
+  )
+
+ggplot2::ggplot(ss_bsb, ggplot2::aes(x = year, y = value)) +
+  ggplot2::geom_line() +
+  ggplot2::ggtitle("StockSmart Black Sea Bass SSB from 2025 MT assessment")
+
+meanSSB80s_BSB <- ss_bsb |>
+  dplyr::filter(year %in% c(2001:2002)) |> # in older assessments, the early 1980s were in the range of 2001-2002
+  dplyr::summarise(meanSSB = mean(value, na.rm = T))
 
 
+# Scup
+ss_scup <- stocksmart::stock_assessment_data |> 
+  dplyr::filter(stock_name=="Scup - Atlantic Coast",
+                assessment_year == 2025,
+                metric == "Abundance"
+  )
 
-The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
+ggplot2::ggplot(ss_scup, ggplot2::aes(x = year, y = value)) +
+  ggplot2::geom_line() +
+  ggplot2::ggtitle("StockSmart Scup SSB from 2025 MT assessment")
 
+meanSSB80s_scup <- ss_scup |>
+  dplyr::filter(year %in% c(1980:1985)) |>
+  dplyr::summarise(meanSSB = mean(value, na.rm = T))
+
+
+# southern stock of silverhake
+ss_silverhake <- stocksmart::stock_assessment_data |> 
+  dplyr::filter(stock_name=="Silver hake - Southern Georges Bank / Mid-Atlantic",
+                assessment_year == 2023, # most recent in stocksmart
+                metric == "Abundance"
+  )
+
+ggplot2::ggplot(ss_silverhake, ggplot2::aes(x = year, y = value)) +
+  ggplot2::geom_line() +
+  ggplot2::ggtitle("StockSmart Silver Hake SSB from 2023 MT assessment")
+
+meanSSB80s_silhake <- ss_silverhake |>
+  dplyr::filter(year %in% c(1980:1985)) |>
+  dplyr::summarise(meanSSB = mean(value, na.rm = T))
+```
+
+Both black sea bass and scup were estimated to be at lower levels early in the time series relative to now. The scup assessment starts in 1984-1985 so we can use those years as a reference. However, BSB starts in the late 80s and earlier assessments (viewed on StockSmart) suggested the early 1980s were closer in scale to the 2001-2002 estimates. So we'll use those as a reference to approximate 1980s biomass. The silver hake assessment is index based and starts with the Bigelow years, but even earlier assessments are on a relative scale so less useful for reference levels for this model. 
+
+Black sea bass mean "80s" SSB is `r meanSSB80s_BSB` which translates to `r meanSSB80s_BSB/111886` t/km2. The model input is 0.01711544 or 1915 t. The original balance multiplied this by 7.5. I'll call it a round 0.12 t/km2 equivalent to 13426 t. 
+
+Scup 80s SSB is `r meanSSB80s_scup` which translates to `r meanSSB80s_scup/111886` t/km2. The current scup B is 0.3914088 or 43793 t. So the current B is well above the assessment estimate already and the original balance multiplied it by 5. 
+
+Lets look at scup mortality sources.
+
+```{r eval=FALSE}
+sppmort("Scup")
+```
+
+```
+> sppmort("Scup")
+     Group          variable         value        type
+    <char>            <fctr>         <num>      <char>
+ 1:   Scup       M2.Bluefish  2.173271e-01   predation
+ 2:   Scup   M2.SpinyDogfish  1.304337e-01   predation
+ 3:   Scup       M2.Weakfish  1.262979e-01   predation
+ 4:   Scup    M2.Megabenthos  9.957908e-02   predation
+ 5:   Scup M2.OtherDemersals  9.524551e-02   predation
+ 6:   Scup M2.SummerFlounder  8.747767e-02   predation
+ 7:   Scup           SM Mesh  8.672226e-02     fishery
+ 8:   Scup    M2.OtherSkates  6.362615e-02   predation
+ 9:   Scup      M2.Goosefish  3.092384e-02   predation
+10:   Scup           LG Mesh  3.090728e-02     fishery
+11:   Scup        Fixed Gear  2.884761e-02     fishery
+12:   Scup     M2.SilverHake  2.160025e-02   predation
+13:   Scup  M2.OtherPelagics  2.102055e-02   predation
+14:   Scup  M2.SmoothDogfish  1.233822e-02   predation
+15:   Scup   M2.BlackSeaBass  8.704464e-03   predation
+16:   Scup      Recreational  6.906823e-03     fishery
+17:   Scup       M2.Fourspot  4.042203e-03   predation
+18:   Scup        M2.RedHake  3.334118e-03   predation
+19:   Scup   M2.BaleenWhales  3.273875e-03   predation
+20:   Scup           Pelagic  3.123831e-03     fishery
+21:   Scup         M2.Sharks  2.746351e-03   predation
+22:   Scup    M2.WinterSkate  1.834663e-03   predation
+23:   Scup    M2.LittleSkate  1.447131e-03   predation
+24:   Scup      M2.AmLobster  1.027770e-03   predation
+25:   Scup     M2.Windowpane  1.018235e-03   predation
+26:   Scup             Other  1.688295e-05       other
+27:   Scup              Trap  5.395229e-06     fishery
+28:   Scup         HMS Fleet  4.360564e-06     fishery
+29:   Scup                M0 -6.662259e-01 unaccounted
+```
+
+
+The main predators of scup are bluefish, dogfish, and weakfish, as well as summer flounder, most of which were increased. 
 
 
 
