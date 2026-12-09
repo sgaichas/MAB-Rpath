@@ -82,7 +82,7 @@ From here I have kept some of the balancing decisions from the original model:
 
 I changed the following balancing decisions from the original model:
 
-*  I changed the B estimate for Atlantic menhaden to reflect the assessment estimate for the 1980s. The assessment estimates about 1.3 million metric tons coastwide, I assumed 40% of that was in the MAB.
+*  I changed the B estimate for Atlantic menhaden to reflect the assessment estimate for the 1980s. The assessment estimates about 1.3 million metric tons coastwide, I assumed 40% of that was in the MAB. This translates to 1.3 million times 0.4 divided by the MAB area 111886 square km to give 4.6476 t per sq km as a B value. 
 *  I did not decrease spiny dogfish biomass as in the original model, instead increasing the discards to reflect discard estimates for the 1980s when discards were 2.5 times landings.
 *  I did not increase odontocetes biomass as in the original model. I removed spiny dogfish predation on odontocetes because I could not confirm it. There is no spiny dogfish predation on odontocetes in the NWACS model.
 
@@ -168,21 +168,50 @@ macrodiet <- macrodietorig |>
 
 Also I'm noticing that macrobenthos do not eat surfclam or ocean quahog but they do eat Atlantic scallop. These  MAFMC managed species were originally in the megabenthos - filterers EMAX and NWACS groups along with scallops. It looks like no predation from benthos was applied to surfclam and ocean quahog when the MAB model was expanded to have these separated so I will add in macrobenthos feeding on surfclam and ocean quahog. 
 
-This mistake extends to lobster diet and megabenthos diet as well. I will make corrections to lobster and macrobenthos diet in the balancing script but the megabenthos diet has to completely change because it formerly averaged the diets of filterers and other megabenthos which have completely different diets, and no filterers beyond our three commercial bivalve groups are left. Changes were made to the file `MAB_diet.R` to update the base megabenthos diet to reflect the Megabenthos- other group in EMAX. 
+This mistake extends to lobster diet and megabenthos diet as well. I will make corrections to lobster and macrobenthos diet in the balancing script but the megabenthos diet has to completely change because it formerly averaged the diets of filterers and other megabenthos which have completely different diets, and no filterers beyond our three commercial bivalve groups are left. Changes were made to the file `MAB_diet.R` to update the base megabenthos diet to reflect the Megabenthos- other group in EMAX. I'll note this gives the group the same diet proportions as AmLobster, which was split from Megabenthos- other. 
 
-Once this was done, Surfclam and OceanQuahog have predation mortality from other benthos. Ocean Quahog proportions in diet had to be reduced because they have far lower PB and QB parameters (in line with their very long life--though a higher PB may be warranted because they have such a young/small age at maturity) than SurfClam. I think it is also justifiable to have a lower proportion of predation on Ocean Quahog due to their deeper distribution. Would they overlap perfectly with Lobster or the other suites of benthic invertebrates? Perhaps not. Remaining diet proportions reverted to Megabenthos where they were attributed in the first place. That additional predation also balanced Megabenthos as a bonus. 
+Once this was done, Surfclam and OceanQuahog have predation mortality from other benthos. In the first iteration I apportioned predation in proportion to model biomass for SurfClam and OceanQuahog. Ocean Quahog proportions in diet had to be reduced because they have far lower PB and QB parameters (in line with their very long life--though a higher PB may be warranted because they have such a young/small age at maturity) than SurfClam. I think it is also justifiable to have a lower proportion of predation on Ocean Quahog due to their deeper distribution. Would they overlap perfectly with Lobster or the other suites of benthic invertebrates? Perhaps not. Unfortunately I can find no documentation of how the original EMAX diets for benthic groups were derived to make a better split. I simply retained diet proportions from the fourth decimal place on for OceanQuahog.  Remaining macrobenthos, lobster, and megabenthos diet proportions were reverted to Megabenthos where they were attributed in the first place. This results in approximately equal utilization of OceanQuahog and SurfClam in the ecosystem; perhaps a reasonable assumption given no other information? That additional predation also balanced Megabenthos as a bonus. 
 
 This model is called `SCOQpredation_MAB_Rpath_2026.Rdata` and it has the following 7 groups out of balance:
 
        AmLobster      AtlMackerel     BlackSeaBass    Bluefish    Scup    Sharks   SummerFlounder 
        
-In the original model, cutting Macrobenthos B in half balanced Lobster. Macrobenthos is the leading cause of mortality for them, followe by megabenthos and then trap fisheries. We may be able to do something less severe for balance here. 
+In the original model, cutting Macrobenthos B in half balanced Lobster. Macrobenthos is the leading cause of mortality for them, followed by megabenthos and then trap fisheries. We may be able to do something less severe for balance here. 
 
 I have not yet increased the B of any other groups to balance them, which is how the MAFMC managed species above were originally balanced.
 
 Here are detailed rationales for the MAFMC managed species adjustments for our runs. 
 
-For Atlantic mackerel, I started with the NWACS B value of 0.358 t/km2. This is similar to the value in the original MAB Rpath that was achieved by multiplying input data by 16 but has a clearer rationale. This results in a B of 40055 t in the MAB (and 88304 t for the full NWACS region). The most recent [Atlantic mackerel assessment](https://www.mafmc.org/s/e_Northwest_Atlantic_Mackerel_Update_2025.pdf) estimated stockwide SSB to range between an SSBmsy of 169000 t in 1980 to around 400000 t in 1985. The full stock range extends beyond the MAB so using the NWACS density estimate in the MAB likely represents a conservative estimate of Atlantic mackerel biomass and probably an underestimate for the early 1980s. This suggests increasing the B value further would be OK to achieve balance, and I would rather do that than take away all the predation on mackerel that comes from diet data. 
+For Atlantic mackerel, I started with the NWACS B value of 0.358 t/km2. This is similar to the value in the original MAB Rpath that was achieved by multiplying input data by 16 but has a clearer rationale. This results in a B of 40055 t in the MAB (and 88304 t for the full NWACS region). The most recent [Atlantic mackerel assessment](https://www.mafmc.org/s/e_Northwest_Atlantic_Mackerel_Update_2025.pdf) estimated stockwide SSB to range between an SSBmsy of 169000 t in 1980 to around 400000 t in 1985.  
+
+```{r}
+MAFMCssNames <- stocksmart::stock_assessment_data |> dplyr::filter(jurisdiction=="MAFMC") |> dplyr::select(stock_name) |> dplyr::distinct()
+
+ss_mackerel <- stocksmart::stock_assessment_data |> 
+  dplyr::filter(stock_name=="Atlantic mackerel - Gulf of Maine / Cape Hatteras",
+                assessment_year == 2025,
+                metric == "Abundance"
+  )
+
+ggplot2::ggplot(ss_mackerel, ggplot2::aes(x = year, y = value)) +
+  ggplot2::geom_line() +
+  ggplot2::ggtitle("StockSmart Atlantic mackerel SSB from 2025 MT assessment")
+
+meanSSB80s <- ss_mackerel |>
+  dplyr::filter(year %in% c(1980:1985)) |>
+  dplyr::summarise(meanSSB = mean(value, na.rm = T))
+
+```
+
+The full stock range extends beyond the MAB so using the NWACS density estimate in the MAB likely represents a conservative estimate of Atlantic mackerel biomass and probably an underestimate for the early 1980s. This suggests increasing the B value further would be OK to achieve balance, and I would rather do that than take away all the predation on mackerel that comes from diet data.
+
+Average 1980-1985 SSB from the assessment is `r meanSSB80s`. The MAB area 111886 sq km is about 45% of the NWACS area of 246662 so lets say the absolute highest B we should have in the model is `r meanSSB80s*0.45`.
+
+To balance the model without altering diet data at all requires B of 0.95, the equivalent of 106292 t in the MAB, which is still below our cap and the lowest full stock SSB estimate 1980-1985 but perhaps is on the high side for just this area? 
+
+A value of 0.895 t/km2 is 100138 t which may be a reasonable compromise.
+
+We will look at the predation mortality as well. 
 
 This code lets me check sources of mortality for a species. It is modified from Sean Lucey's prebal functions, from [GBRpath repo](https://github.com/NOAA-EDAB/GBRpath/blob/master/R/PreBal.R) to include M0:
 
@@ -261,6 +290,57 @@ Running this without changing diets but keeping the NWACS biomass estimate, mort
 28: AtlMackerel        Other Dredge  5.662108e-07       other
 29: AtlMackerel                  M0 -8.609039e-01 unaccounted
 ```
+
+Other pelagics are a top-down balanced group and the second highest source of predation mortality on mackerel. The original model took some of the other pelagics diet on mackerel and allocated it to small pelagics instead. This seems reasonable so we will keep that adjustment (3% of other pelagics diet that was mackerel is now small pelagics). 
+
+The other diet adjustments took some proportion of mackerel out of diets for spiny dogfish, goosefish, silver hake, and summer flounder and allocated it to macrobenthos. No justification for this is documented, so without a rationale I don't see why we would substitute benthic invertebrates for mackerel in diets for these predators. Further, spiny dogfish is a known predator of mackerel, perhaps the top fish predator, which is consistent with current information so I'm not changing that. 
+
+Bluefish and summer flounder are important mackerel predators that are yet to be balanced so their influence could increase.
+
+Lets look at their assessment data relative to their current model B
+
+```{r}
+ss_bluefish <- stocksmart::stock_assessment_data |> 
+  dplyr::filter(stock_name=="Bluefish - Atlantic Coast",
+                assessment_year == 2025,
+                metric == "Abundance"
+  )
+
+ggplot2::ggplot(ss_bluefish, ggplot2::aes(x = year, y = value)) +
+  ggplot2::geom_line() +
+  ggplot2::ggtitle("StockSmart Bluefish SSB from 2025 MT assessment")
+
+meanSSB80s_BF <- ss_bluefish |>
+  dplyr::filter(year %in% c(1980:1985)) |>
+  dplyr::summarise(meanSSB = mean(value, na.rm = T))
+
+ss_summerfl <- stocksmart::stock_assessment_data |> 
+  dplyr::filter(stock_name=="Summer flounder - Mid-Atlantic Coast",
+                assessment_year == 2025,
+                metric == "Abundance"
+  )
+
+ggplot2::ggplot(ss_summerfl, ggplot2::aes(x = year, y = value)) +
+  ggplot2::geom_line() +
+  ggplot2::ggtitle("StockSmart Summer flounder SSB from 2025 MT assessment")
+
+meanSSB80s_SF <- ss_summerfl |>
+  dplyr::filter(year %in% c(1980:1985)) |>
+  dplyr::summarise(meanSSB = mean(value, na.rm = T))
+```
+
+Bluefish were estimated to have a much higher biomass in the 1980s relative to now, while summer flounder were lower than now. 
+
+The summer flounder assessment starts in 1982 so the early 80s are a 3 year mean of `r meanSSB80s_SF`. The MAB Rpath summer flounder starting B is 0.982033 or 10988 t in the MAB and the original model balance adjustment multiplying by 2.75 to 30215 t is higher than coastwide assessment SSB 1982-1985 mean of 26216. NWACS had a summer flounder B of 0.168 t/km2 for the full shelf from NC to ME.  If we assume 85% of the assessed summer flounder B is in the MAB, we get a cap of 22294 t or 0.199 t/km2.
+
+This balances summer flounder with an EE of 0.9885976... maybe not enough room to maneuver but lets see what happens.
+
+The bluefish assessment starts in 1985 so the mean of that period for the coastwide stock is the highest assessment B of `r meanSSB80s_BF`. The MAB Rpath bluefish starting B is 0.2447548 or 27385 t for the region. The original model balance multiplied this value by 4 resulting in 109539 t just for the MAB. Given that the bluefish assessment covers Florida to Maine, in addition to the 1985 number being the highest assessed SSB in the entire time series, this may be scaling up too much. For menhaden, another coastwide stock, we assumed 40% of the stock was in the MAB so lacking other information we can apply the same cap here and see if we can make 78434 t work, around 0.701 t/km2.
+
+This does not quite balance bluefish. Silverhake, ocean pout, and windowpane also go out of balance. Atlantic mackerel remains balanced at its cap B of 0.895 with the adjustment to otherpelagics diet. 
+
+I'm restoring the original model changes to relieve predation pressure on ocean pout (doesnt quite)
+
 
 
 The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
