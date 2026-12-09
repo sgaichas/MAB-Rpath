@@ -266,6 +266,11 @@ MAB.diet.survey <- MAB.diet.survey[!Rpred %in% c('OtherDemersals','Sharks','SmPe
 all.groups <- MAB.biomass.80s
 
 # EMAX group diets ------------------------------------------------
+### SKG: SurfClam and OceanQuahog should have been added to this list and mapped to 'Megabenthos- filterers'
+###      in order to keep predation on them by macrobenthos and megabenthos-other
+###      Will not try correcting this here, no changes to this file
+###      Rescaling in the balancing script MAB_Rpath_2026.R
+###      
 ## Add EMAX classifications to RPATH groups -------------------------
 convert.groups<-data.table(RPATH = c('AmLobster','RiverHerring','AtlCroaker','AtlMackerel','AtlScallop',
                                      'Bacteria','BaleenWhales','BlackSeaBass','Bluefish','Butterfish',
@@ -276,7 +281,7 @@ convert.groups<-data.table(RPATH = c('AmLobster','RiverHerring','AtlCroaker','At
                                      'OtherShrimps','OtherSkates','Phytoplankton','RedHake','Scup',
                                      'SeaBirds','Sharks','Sharks','SilverHake','SmCopepods','SmFlatfishes',
                                      'SmoothDogfish','SmPelagics','SouthernDemersals','SpinyDogfish',
-                                     'SummerFlounder','Weakfish','Windowpane',
+                                     'SummerFlounder', 'Weakfish','Windowpane',
                                      'WinterFlounder','WinterSkate','YTFlounder','Krill','AtlMenhaden','Discards','Detritus'),
                            
                            EMAX = c('Megabenthos- other','Small Pelagics- commercial','Demersals- benthivores',
@@ -285,7 +290,7 @@ convert.groups<-data.table(RPATH = c('AmLobster','RiverHerring','AtlCroaker','At
                                     'Small Pelagics- commercial','Demersals- piscivores','Demersals- benthivores',
                                     'Gelatinous Zooplankton','Demersals- piscivores','HMS','Small Pelagics- squid',
                                     'Large Copepods','Demersals- omnivores','Small Pelagics- squid','Macrobenthos',
-                                    'Megabenthos','Mesopelagics','Micronekton','Microzooplankton','Demersals- benthivores',
+                                    'Megabenthos','Mesopelagics','Micronekton','Microzooplankton','Demersals- benthivores', 
                                     'Odontocetes','Small Pelagics- squid','Demersals- benthivores','Medium Pelagics- (piscivores & other)',
                                     'Shrimp et al.','Demersals- omnivores','Phytoplankton- Primary Producers','Demersals- benthivores',
                                     'Demersals- benthivores','Sea Birds','Sharks- pelagics','Sharks- coastal','Demersals- piscivores','Small copepods',
@@ -511,6 +516,18 @@ lobster <- EMAX.params[, list(diet.Megabenthos..other,diet.Group)]
 setnames(lobster,'diet.Group','EMAX')
 lobster <- merge(lobster, all.groups[, list(RPATH, EMAX, Rpath.prop)], by = 'EMAX')
 lobster[, preyper := diet.Megabenthos..other * Rpath.prop]
+###
+### SKG: At this step, diet proportion of Megabenthos- filterers that is not AtlScallop
+###      (preyper = 4.454325e-02), should have been split to OceanQuahog and Surfclam, 
+###      the only remaining groups in Megabenthos- filterers.
+###      The correct split by biomass is OQ 4.711327 : SC 10.02491
+###      OQ prop 0.3197104 and SC prop 0.6802896
+###      preyper for each is therefore OQ: 0.01424094 and SC 0.03030231
+###      Instead it is summed with Megabenthos- other in the next line
+###      Megabenthos should have it subtracted out and be 0.02404645
+###      I will correct this in the balancing script MAB_Rpath_2026.R
+###      No changes to this file
+###
 #Need to sum many:1 EMAX:Rpath
 lobster <- lobster[, sum(preyper), by = RPATH]
 lobster[, Rpred := 'AmLobster']
@@ -671,7 +688,6 @@ moll<-moll[,macro.prop := Macrobenthos[EMAX == 'Macrobenthos- molluscs',macro.pr
 oth<-EMAX.params[, list(diet.Macrobenthos..other,diet.Group)]
 setnames(oth, 'diet.Macrobenthos..other','DC')
 oth<-oth[,macro.prop := Macrobenthos[EMAX == 'Macrobenthos- other',macro.prop]]
-
 #Combine all EMAX groups into one --------------------------------------
 combo <- rbindlist(list(poly, crus, moll, oth))
 combo[, newDC := DC * macro.prop]
@@ -680,6 +696,18 @@ combo<-unique(combo[,c('diet.Group','sumnewDC')])
 setnames(combo, 'diet.Group','EMAX')
 combo <- merge(combo, all.groups[, list(RPATH, EMAX, Rpath.prop)], by = 'EMAX')
 combo[, preyper := sumnewDC * Rpath.prop]
+###
+### SKG: At this step, diet proportion of Megabenthos- filterers that is not AtlScallop
+###      (preyper = 6.716961e-03), should have been split to OceanQuahog and Surfclam, 
+###      the only remaining groups in Megabenthos- filterers.
+###      The correct split by biomass is OQ 4.711327 : SC 10.02491
+###      OQ prop 0.3197104 and SC prop 0.6802896
+###      preyper for each is therefore OQ: 0.002147482 and SC 0.004569479
+###      Instead it is summed with Megabenthos- other in the next line
+###      Megabenthos should have it subtracted out and be 0.002225881
+###      I will correct this in the balancing script MAB_Rpath_2026.R
+###      No changes to this file
+###
 #Need to sum many:1 EMAX:Rpath
 combo <- combo[, sum(preyper), by = RPATH]
 setnames(combo, c('RPATH','V1'),c('Rprey','preyper'))
@@ -687,30 +715,54 @@ combo[, Rpred := 'Macrobenthos']
 
 MAB.diet.EMAX<-rbindlist(list(MAB.diet.EMAX,combo))
 
-#Megabenthos ---------------------------------------------------------
-# need to merge multiple EMAX groups
-Megabenthos<-all.groups[RPATH == 'Megabenthos',]
-Megabenthos<-Megabenthos[,mega.prop := Biomass/sum(Biomass)]
-filter<- EMAX.params[, list(diet.Megabenthos..filterers,diet.Group)]
-setnames(filter, 'diet.Megabenthos..filterers','DC')
-filter<-filter[,mega.prop := Megabenthos[EMAX == 'Megabenthos- filterers',mega.prop]]
+#Megabenthos ------SKG CHANGED---------------------------------------------------
+###
+### SKG: with OceanQuahog and SurfClam separated along with AtlScallop
+###     there are no more Megabenthos-filterers remaining
+###     the megabenthos group diet should be ONLY Megabenthos- other from EMAX
+###     I will save the new Megabenthos and bind it to the MAB.diet.EMAX
+
 othermega<-EMAX.params[, list(diet.Megabenthos..other,diet.Group)]
-setnames(othermega, 'diet.Megabenthos..other','DC')
-othermega<-othermega[,mega.prop := Megabenthos[EMAX == 'Megabenthos- other',mega.prop]]
+setnames(othermega, 'diet.Group','EMAX')
+combomega <- merge(othermega, all.groups[, list(RPATH, EMAX, Rpath.prop)], by = 'EMAX')
+combomega[, preyper := diet.Megabenthos..other * Rpath.prop]
 
-#Combine all EMAX groups into one
-combomega <- rbindlist(list(filter, othermega))
-combomega[, newDC := DC * mega.prop]
-combomega<-(combomega[,sumnewDC := sum(newDC), by = 'diet.Group'])
-combomega<-unique(combomega[,c('diet.Group','sumnewDC')])
-setnames(combomega, 'diet.Group','EMAX')
-combomega <- merge(combomega, all.groups[, list(RPATH, EMAX, Rpath.prop)], by = 'EMAX')
-combomega[, preyper := sumnewDC * Rpath.prop]
-
-#Need to sum many:1 EMAX:Rpath
+### SKG: and here I don't have a way to separate the Megabenthos- filterers 
+###      so this that isn't AtlScallop: 4.454325e-02 gets split to OQ and SC as above
+###      The correct split by biomass is OQ 4.711327 : SC 10.02491
+###      OQ prop 0.3197104 and SC prop 0.6802896
+###      preyper for each is therefore OQ: 0.01424094 and SC 0.03030231
+###      Instead it is summed with Megabenthos- other in the next line
+###      Megabenthos should have it subtracted out and be 0.02404646
+###      I make these corrections in the balancing script MAB_Rpath_2026.R
+###      
 combomega <- combomega[, sum(preyper), by = RPATH]
 setnames(combomega, c('RPATH','V1'),c('Rprey','preyper'))
 combomega[, Rpred := 'Megabenthos']
+
+# # need to merge multiple EMAX groups
+# Megabenthos<-all.groups[RPATH == 'Megabenthos',]
+# Megabenthos<-Megabenthos[,mega.prop := Biomass/sum(Biomass)]
+# filter<- EMAX.params[, list(diet.Megabenthos..filterers,diet.Group)]
+# setnames(filter, 'diet.Megabenthos..filterers','DC')
+# filter<-filter[,mega.prop := Megabenthos[EMAX == 'Megabenthos- filterers',mega.prop]]
+# othermega<-EMAX.params[, list(diet.Megabenthos..other,diet.Group)]
+# setnames(othermega, 'diet.Megabenthos..other','DC')
+# othermega<-othermega[,mega.prop := Megabenthos[EMAX == 'Megabenthos- other',mega.prop]]
+# 
+# #Combine all EMAX groups into one
+# combomega <- rbindlist(list(filter, othermega))
+# combomega[, newDC := DC * mega.prop]
+# combomega<-(combomega[,sumnewDC := sum(newDC), by = 'diet.Group'])
+# combomega<-unique(combomega[,c('diet.Group','sumnewDC')])
+# setnames(combomega, 'diet.Group','EMAX')
+# combomega <- merge(combomega, all.groups[, list(RPATH, EMAX, Rpath.prop)], by = 'EMAX')
+# combomega[, preyper := sumnewDC * Rpath.prop]
+# 
+# #Need to sum many:1 EMAX:Rpath
+# combomega <- combomega[, sum(preyper), by = RPATH]
+# setnames(combomega, c('RPATH','V1'),c('Rprey','preyper'))
+# combomega[, Rpred := 'Megabenthos']
 
 MAB.diet.EMAX<-rbindlist(list(MAB.diet.EMAX,combomega))
 

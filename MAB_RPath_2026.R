@@ -349,7 +349,7 @@ MAB.rpath.params$model[Group=="Micronekton",Biomass := Biomass*1.1]
 # this was a side effect of top down balancing Other groups above
 # MAB.rpath.params$model$Biomass[12]<-MAB.rpath.params$model$Biomass[12]*1.5
 # MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.5]
-MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.1]
+MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.2]
 
 ## Run model
 MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
@@ -618,9 +618,78 @@ save(MAB.rpath.params, file = "outputs/sevenstillout_MAB_params_Rpath_2026.RData
 # NWACS and EMAX have this in the 80-100 range and we are at 91
 # Is the diet reasonable? Why do macrobenthos and megabenthos feed on fish?
 # NWACS has no diet proportions for benthos groups on fish
+# Removing all non zero fish diet components, they sum to 0.0004737176
 # MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 45]
+MAB.rpath.params$diet[Group == 'AtlCroaker', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'BlackSeaBass', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'Cod', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'Fourspot', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'Goosefish', Macrobenthos  := 0]
+MAB.rpath.params$diet[Group == 'LittleSkate', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'OceanPout', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'OtherDemersals', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'OtherSkates', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'RedHake', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'Scup', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'SilverHake', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'SmFlatfishes', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'SmoothDogfish', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'SouthernDemersals', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'SummerFlounder', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'Weakfish', Macrobenthos  := 0]
+MAB.rpath.params$diet[Group == 'Windowpane', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'WinterFlounder', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'WinterSkate', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'YTFlounder', Macrobenthos := 0]
+
+# Surfclam an OceanQuahog would have been prey of macrobenthos when aggregated as
+# Megabenthos-filterers with AtlScallop
+# Redistributing as noted in the MAB_diet.R script for 3 groups
+# Some adjustments for deeper habitat of OQ, lower predation on them and add to Megabenthos
+
+# Lobster diet adjustments to include OQ and SC
+###      diet proportion of Megabenthos- filterers that is not AtlScallop
+###      (preyper = 4.454325e-02), should have been split to OceanQuahog and Surfclam, 
+###      the only remaining groups in Megabenthos- filterers.
+###      The correct split by biomass is OQ 4.711327 : SC 10.02491
+###      OQ prop 0.3197104 and SC prop 0.6802896
+###      preyper for each is therefore OQ: 0.01424094 and SC 0.03030231
+###      Instead it is summed with Megabenthos- other in the next line
+###      Megabenthos should have it subtracted out and be 0.02404645
+MAB.rpath.params$diet[Group == 'OceanQuahog', AmLobster := 0.00004094]
+MAB.rpath.params$diet[Group == 'SurfClam', AmLobster := 0.03030231]
+MAB.rpath.params$diet[Group == 'Megabenthos', AmLobster := 0.02404645 + 0.0142]
+
+# Macrobenthos diet adjustments to include OQ and SC
+###      diet proportion of Megabenthos- filterers that is not AtlScallop
+###      (preyper = 6.716961e-03), should have been split to OceanQuahog and Surfclam, 
+###      the only remaining groups in Megabenthos- filterers.
+###      The correct split by biomass is OQ 4.711327 : SC 10.02491
+###      OQ prop 0.3197104 and SC prop 0.6802896
+###      preyper for each is therefore OQ: 0.002147482 and SC 0.004569479
+###      Instead it is summed with Megabenthos- other in the next line
+###      Megabenthos should have it subtracted out and be 0.002225881
+MAB.rpath.params$diet[Group == 'OceanQuahog', Macrobenthos := 0.000007482]
+MAB.rpath.params$diet[Group == 'SurfClam', Macrobenthos := 0.004569479]
+MAB.rpath.params$diet[Group == 'Megabenthos', Macrobenthos := 0.002225881 + 0.00214]
+
+# Megabenthos diet adjustments to include OQ and SC
+# Megabenthos diet has already been changed in MAB_diet.R to reflect
+# *only* Megabenthos- other from EMAX because there are no leftover Megabenthos- filterers
+# which means it is identical to AmLobster diet now
+###      so this portion that isn't AtlScallop: 4.454325e-02 gets split to OQ and SC as above
+###      The correct split by biomass is OQ 4.711327 : SC 10.02491
+###      OQ prop 0.3197104 and SC prop 0.6802896
+###      preyper for each is therefore OQ: 0.01424094 and SC 0.03030231
+###      Instead it is summed with Megabenthos- other in the next line
+###      Megabenthos should have it subtracted out and be 0.02404646
+MAB.rpath.params$diet[Group == 'OceanQuahog', Megabenthos := 0.00004094]
+MAB.rpath.params$diet[Group == 'SurfClam', Megabenthos := 0.03030231]
+MAB.rpath.params$diet[Group == 'Megabenthos', Megabenthos := 0.02404645 + 0.0142]
 
 
+MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+MAB.rpath
 
 
 ### High profile and MAFMC species changes 
@@ -642,6 +711,7 @@ save(MAB.rpath.params, file = "outputs/sevenstillout_MAB_params_Rpath_2026.RData
 # Bucheister q-corrected biomass was 0.358 mt/km2, just use that
 # MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
 #MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
+MAB.rpath.params$model[Group=="AtlMackerel",Biomass := 0.358]
 
 ### SummerFlounder -------------------CHANGED SKG--------------------------
 ## Increase biomass by 2.75x (In line with assessment value)

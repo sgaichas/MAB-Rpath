@@ -29,31 +29,34 @@ The script MAB_Rpath_2026.R in this repository documents the model build. I am s
 
 Adding new commercial and recreational fishery data makes the initial unbalanced model, now saved under outputs as `unbalanced_MAB_Rpath_2026.Rdata`. 
 
-In this model there are 24 unbalanced groups:
+In this model there are 26 unbalanced groups:
 
-      RiverHerring        AtlMackerel         AtlScallop       BlackSeaBass           Bluefish     GelZooplankton 
-       LittleSkate       Mesopelagics          OceanPout        Odontocetes   OtherCephalopods     OtherDemersals 
-     OtherPelagics       OtherShrimps               Scup             Sharks         SilverHake       SmFlatfishes 
-    SummerFlounder           Weakfish         Windowpane     WinterFlounder        WinterSkate        AtlMenhaden 
+        AmLobster       RiverHerring        AtlMackerel         AtlScallop       BlackSeaBass           Bluefish           
+        Fourspot     GelZooplankton        LittleSkate          Mesopelagics          OceanPout        Odontocetes   
+        OtherCephalopods     OtherDemersals      OtherPelagics       OtherShrimps    Scup             Sharks 
+        SilverHake       SmFlatfishes     SummerFlounder           Weakfish         Windowpane     WinterFlounder        
+        WinterSkate        AtlMenhaden 
 
 The first step top-down balances the data poor aggregate groups because we are unlikely to get better biomass data for them, and they are not central to the model: OtherPelagics, OtherCephalopods, OtherDemersals, OtherShrimps, SmFlatfishes, and Mesopelagics. I have retained the same EEs for top down balance as in the original model, which vary by group ranging from 0.85 to 0.95.
 
-After top down balancing those groups, there are 20 unbalanced groups in the model saved as `topdownonly_MAB_Rpath_20266.Rdata`. Top down balancing the groups above caused Micronecton and Fourspot to go out of balance. 
+After top down balancing those groups, there are 23 unbalanced groups in the model saved as `topdownonly_MAB_Rpath_20266.Rdata`. Top down balancing the groups above caused Micronecton to go out of balance. 
 
-    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass       Bluefish      Fourspot   GelZooplankton
-     LittleSkate      Micronekton        OceanPout      Odontocetes       Scup           Sharks       SilverHake
-    SummerFlounder    Weakfish         Windowpane     WinterFlounder        WinterSkate        AtlMenhaden 
+       AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish         
+       Fourspot   GelZooplankton        Goosefish      LittleSkate       Micronekton        OceanPout      
+       Odontocetes    Scup           Sharks           SilverHake       SmPelagics       SummerFlounder         
+       Weakfish       Windowpane     WinterFlounder      WinterSkate      AtlMenhaden 
 
 The original model corrected the side effects on Micronecton and Fourspot by increasing the biomass of each by 20% and 50%. These are data poor groups but smaller adjustments may suffice. 
 
-10% increases get their EEs into the 95% or less range so we'll start there. This model is `topdownplus2_MAB_Rpath_2026.Rdata`
+10% and 20% increases respectively get their EEs into the 95% or less range so we'll start there. This model is `topdownplus2_MAB_Rpath_2026.Rdata`
 
-This leaves 18 groups (5 of them MAFMC managed species):
+This leaves 21 groups (5 of them MAFMC managed species):
 
-    RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass       Bluefish   GelZooplankton      LittleSkate
-       OceanPout      Odontocetes       Scup           Sharks       SilverHake   SummerFlounder         Weakfish       
-       Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
-       
+       AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   
+       GelZooplankton   Goosefish    LittleSkate         OceanPout    Odontocetes           Scup           
+       Sharks       SilverHake       SmPelagics        SummerFlounder    Weakfish       Windowpane   
+       WinterFlounder   WinterSkate  AtlMenhaden 
+      
 The original balancing script does all the biomass adjustments first, then PB, QB, and diet adjustments. Increases in the original model to summer flounder and scup took them well above what the assessment B was (I haven't compared bluefish and black sea bass but it may be true for them as well). It would be nice not to have to do this. 
 
 We could first examine the PB and QB parameters for the MAFMC (and other) stocks and then predation mortality of each. The goal is to bring the PB and QB parameters in line with life history, since the base parameters are from another model. Sarah W already did some of this so I have moved that up before doing any further changes to B.
@@ -62,12 +65,13 @@ Some initial PB and QB parameters have a source of NWACS listed in the `data/MAB
 
 See the balancing script for notes on bluefish and Atlantic mackerel. 
 
-After only one change to set Atlantic mackerel PB=NWACS, the following groups are out of balance:
+After only one change to set Atlantic mackerel PB=NWACS, the following 21 groups are out of balance:
 
-      AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   GelZooplankton      
-      Megabenthos   OceanPout             Scup           Sharks       SilverHake   SummerFlounder         Weakfish       
-      Windowpane   WinterFlounder      WinterSkate      AtlMenhaden 
-      
+      AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   
+      GelZooplankton      Megabenthos   OceanPout       RedHake       Scup                 Sharks       
+      SilverHake   SummerFlounder         Weakfish       Windowpane   WinterFlounder      WinterSkate     
+      AtlMenhaden 
+
 We have added lobster and megabenthos but little skate and odontocetes are now ok. This model is `topdownplus2__PBQB_MAB_Rpath_2026.Rdata`
 
 From here I have kept some of the balancing decisions from the original model:
@@ -84,17 +88,95 @@ I changed the following balancing decisions from the original model:
 
 At this stage the following groups are out of balance:
 
-    AmLobster      AtlMackerel     BlackSeaBass       Bluefish      Megabenthos     Scup    Sharks   SummerFlounder 
-    
-This model is called `sevenstillout_MAB_Rpath_2026.Rdata`
+      AmLobster      AtlMackerel     BlackSeaBass         Bluefish      Megabenthos          RedHake             
+      Scup           Sharks          SummerFlounder 
+     
+This model is called `sevenstillout_MAB_Rpath_2026.Rdata` because I can't count
 
 Next steps:
 
 I have not yet cut macrobenthos in half as in the original model, and reassigned a bunch of predation on Atlantic mackerel to this group. The current B is in line with the NWACS and EMAX B estimates but the group is producing a lot of mortality for American lobster which are out of balance. 
 
-The next decision is whether macrobenthos and megabenthos should be eating any fish. NWACS does not have these groups eat fish. I may at the very least 0 out their diet of MAFMC managed species. 
+The next decision is whether macrobenthos and megabenthos should be eating any fish. NWACS does not have these groups eat fish. Apparently the fish in the current MAB Rpath diet is coming from EMAX. The [EMAX documentation](https://repository.library.noaa.gov/view/noaa/5277) lacks a final diet matrix for any of the regions and does not contain any rationale for the diet composition for these benthic groups. I may at the very least 0 out their diet of MAFMC managed species, or I could follow NWACS and take out all fish components of the diet.
+
+Decision: take out all fish consumption by macrobenthos first. This will not solve the lobster balance but will alleviate some questionable predation mortality on fish, then see if further alterations to macrobenthos B are needed. 
+
+Here I sum the fish proportions of original macrobenthos diet, they are minor:
+
+```{r}
+macrodietorig <- MAB.rpath.params$diet |>
+  as.data.frame() |>
+  dplyr::select(Prey=Group, "Macrobenthos") |>
+  na.omit() |>
+  tidyr::pivot_longer(-Prey, names_to = "Predator", values_to = "Propdiet")
+
+macrodietorig |> print(n=Inf)
+
+mafmc <- c("AtlMackerel",
+           "BlackSeaBass",
+           "Bluefish",
+           "Butterfish",
+           "Goosefish",
+           "Illex",
+           "Loligo",
+           "Scup",
+           "SpinyDogfish",
+           "SummerFlounder",
+           "SurfClam",
+           "OceanQuahog")
+
+fishlist <- c("RiverHerring",
+              "AtlCroaker",
+              "AtlMackerel",
+              "BlackSeaBass",
+              "Bluefish",
+              "Butterfish",
+              "Cod",
+              "Fourspot",
+              "Goosefish",
+              "HMS",
+              "LittleSkate",
+              "Mesopelagics",
+              "OceanPout",
+              "OtherDemersals",
+              "OtherPelagics",
+              "OtherSkates",
+              "RedHake",
+              "Scup",
+              "Sharks",
+              "SilverHake",
+              "SmFlatfishes",
+              "SmoothDogfish",
+              "SmPelagics",
+              "SouthernDemersals",
+              "SpinyDogfish",
+              "SummerFlounder",
+              "Weakfish",
+              "Windowpane",
+              "WinterFlounder",
+              "WinterSkate",
+              "YTFlounder",
+              "AtlMenhaden"
+              )
+
+macrodiet <- macrodietorig |>
+  dplyr::mutate(Fishdiet = ifelse(Prey %in% fishlist, 1, 0),
+                Newdiet = ifelse(Fishdiet, 0, Propdiet))
+
+```
+
+
+Also I'm noticing that macrobenthos do not eat surfclam or ocean quahog but they do eat Atlantic scallop. These  MAFMC managed species were originally in the megabenthos - filterers EMAX and NWACS groups along with scallops. It looks like no predation from benthos was applied to surfclam and ocean quahog when the MAB model was expanded to have these separated so I will add in macrobenthos feeding on surfclam and ocean quahog. 
+
+This mistake extends to lobster diets and megabenthos diet as well. I will make corrections to lobster and macrobenthos diet in the balancing script but the megabenthos diet has to completely change because it formerly averaged the diets of filterers and other megabenthos which have completely different diets. 
+
+
 
 I have not yet increased the B of any other groups to balance them, which is how the MAFMC managed species above were originally balanced.
+
+Here are detailed rationales for the MAFMC managed species adjustments for our runs. 
+
+For Atlantic mackerel, I will use the NWACS B value of 0.358 t/km2. This is similar to the value in the original MAB Rpath that was achieved by multiplying input data by 16 but has a clearer rationale. This results in a B of 40055 t in the MAB (and 88304 t for the full NWACS region). The most recent [Atlantic mackerel assessment](https://www.mafmc.org/s/e_Northwest_Atlantic_Mackerel_Update_2025.pdf) estimated stockwide SSB to range between an SSBmsy of 169000 t in 1980 to around 400000 t in 1985. The full stock range extends beyond the MAB so using the NWACS density estimate in the MAB likely represents a conservative estimate of Atlantic mackerel biomass and possibly an underestimate for the early 1980s. Because the stock has been at low levels recently, keeping this B at the NWACS level may better represent current conditions for our 
 
 
 The main predators of scup were dogfish, weakfish, summer flounder, and goosefish, all of which were increased. Summer flounder had a hign M0 suggesting its biomass was increased too much. 
