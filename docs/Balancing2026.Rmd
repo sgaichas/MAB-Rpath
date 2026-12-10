@@ -165,6 +165,7 @@ macrodiet <- macrodietorig |>
 
 ```
 
+### Surfclam and Ocean Quahog
 
 Also I'm noticing that macrobenthos do not eat surfclam or ocean quahog but they do eat Atlantic scallop. These  MAFMC managed species were originally in the megabenthos - filterers EMAX and NWACS groups along with scallops. It looks like no predation from benthos was applied to surfclam and ocean quahog when the MAB model was expanded to have these separated so I will add in macrobenthos feeding on surfclam and ocean quahog. 
 
@@ -181,6 +182,8 @@ In the original model, cutting Macrobenthos B in half balanced Lobster. Macroben
 I have not yet increased the B of any other groups to balance them, which is how the MAFMC managed species above were originally balanced.
 
 Here are detailed rationales for the MAFMC managed species adjustments for our runs. 
+
+### Atlantic mackerel
 
 For Atlantic mackerel, I started with the NWACS B value of 0.358 t/km2. This is similar to the value in the original MAB Rpath that was achieved by multiplying input data by 16 but has a clearer rationale. This results in a B of 40055 t in the MAB (and 88304 t for the full NWACS region). The most recent [Atlantic mackerel assessment](https://www.mafmc.org/s/e_Northwest_Atlantic_Mackerel_Update_2025.pdf) estimated stockwide SSB to range between an SSBmsy of 169000 t in 1980 to around 400000 t in 1985.  
 
@@ -205,11 +208,11 @@ meanSSB80s <- ss_mackerel |>
 
 The full stock range extends beyond the MAB so using the NWACS density estimate in the MAB likely represents a conservative estimate of Atlantic mackerel biomass and probably an underestimate for the early 1980s. This suggests increasing the B value further would be OK to achieve balance, and I would rather do that than take away all the predation on mackerel that comes from diet data.
 
-Average 1980-1985 SSB from the assessment is `r meanSSB80s`. The MAB area 111886 sq km is about 45% of the NWACS area of 246662 so lets say the absolute highest B we should have in the model is `r meanSSB80s*0.45`.
+Average 1980-1985 SSB from the assessment is `r format(meanSSB80s*1, scientific=F)` t. The MAB area 111886 sq km is about 45% of the NWACS area of 246662 so lets say the absolute highest B we should have in the model is `r format(meanSSB80s*0.45, scientific=F)` t.
 
 To balance the model without altering diet data at all requires B of 0.95, the equivalent of 106292 t in the MAB, which is still below our cap and the lowest full stock SSB estimate 1980-1985 but perhaps is on the high side for just this area? 
 
-A value of 0.895 t/km2 is 100138 t which may be a reasonable compromise.
+A value of 0.895 t/km2 is 100138 t which may be a reasonable compromise. Update: after all the other adjustments mackerel EE got to 0.995 so I'm bumping the B to 0.9 t/km2 or 100697 t.
 
 We will look at the predation mortality as well. 
 
@@ -295,6 +298,8 @@ Other pelagics are a top-down balanced group and the second highest source of pr
 
 The other diet adjustments took some proportion of mackerel out of diets for spiny dogfish, goosefish, silver hake, and summer flounder and allocated it to macrobenthos. No justification for this is documented, so without a rationale I don't see why we would substitute benthic invertebrates for mackerel in diets for these predators. Further, spiny dogfish is a known predator of mackerel, perhaps the top fish predator, which is consistent with current information so I'm not changing that. 
 
+### Bluefish and Summer Flounder
+
 Bluefish and summer flounder are important mackerel predators that are yet to be balanced so their influence could increase.
 
 Lets look at their assessment data relative to their current model B
@@ -331,11 +336,11 @@ meanSSB80s_SF <- ss_summerfl |>
 
 Bluefish were estimated to have a much higher biomass in the 1980s relative to now, while summer flounder were lower than now. 
 
-The summer flounder assessment starts in 1982 so the early 80s are a 3 year mean of `r meanSSB80s_SF`. The MAB Rpath summer flounder starting B is 0.982033 or 10988 t in the MAB and the original model balance adjustment multiplying by 2.75 to 30215 t is higher than coastwide assessment SSB 1982-1985 mean of 26216. NWACS had a summer flounder B of 0.168 t/km2 for the full shelf from NC to ME.  If we assume 85% of the assessed summer flounder B is in the MAB, we get a cap of 22294 t or 0.199 t/km2.
+The summer flounder assessment starts in 1982 so the early 80s are a 3 year mean of `r format(meanSSB80s_SF*1, scientific=F)` t. The MAB Rpath summer flounder starting B is 0.982033 or 10988 t in the MAB and the original model balance adjustment multiplying by 2.75 to 30215 t is higher than coastwide assessment SSB 1982-1985 mean of 26216. NWACS had a summer flounder B of 0.168 t/km2 for the full shelf from NC to ME.  If we assume 85% of the assessed summer flounder B is in the MAB, we get a cap of 22294 t or 0.199 t/km2.
 
 This balances summer flounder with an EE of 0.9885976... that will not be robust to further changes so for now we'll bump summer flounder B up to 0.21 (23496 t). This assumes nearly 90% of assessed summer flounder SSB is in the MAB. We include immature fish while SSB does not. 
 
-The bluefish assessment starts in 1985 so the mean of that period for the coastwide stock is the highest assessment B of `r meanSSB80s_BF`. The MAB Rpath bluefish starting B is 0.2447548 or 27385 t for the region. The original model balance multiplied this value by 4 resulting in 109539 t just for the MAB. Given that the bluefish assessment covers Florida to Maine, in addition to the 1985 number being the highest assessed SSB in the entire time series, this may be scaling up too much. For menhaden, another coastwide stock, we assumed 40% of the stock was in the MAB so lacking other information we can apply the same cap here and see if we can make 78434 t work, around 0.701 t/km2.
+The bluefish assessment starts in 1985 so the mean of that period for the coastwide stock is the highest assessment B of `r format(meanSSB80s_BF*1, scientific=F)` t. The MAB Rpath bluefish starting B is 0.2447548 or 27385 t for the region. The original model balance multiplied this value by 4 resulting in 109539 t just for the MAB. Given that the bluefish assessment covers Florida to Maine, in addition to the 1985 number being the highest assessed SSB in the entire time series, this may be scaling up too much. For menhaden, another coastwide stock, we assumed 40% of the stock was in the MAB so lacking other information we can apply the same cap here and see if we can make 78434 t work, around 0.701 t/km2.
 
 This does not quite balance bluefish. Silverhake, ocean pout, and windowpane also go out of balance. Atlantic mackerel remains balanced at its cap B of 0.895 with the adjustment to otherpelagics diet. 
 
@@ -350,6 +355,8 @@ This model is called `toppredsplus_MAB_Rpath_2026.RData` and it has 4 groups out
      AmLobster   BlackSeaBass           Scup     SilverHake 
      
 The solution for lobster is likely scaling down macrobenthos but I'll do that last. 
+
+### Black Sea Bass and Scup
      
 Lets look at assessment info for black sea bass, scup, and silverhake to adjust them.
 
@@ -404,9 +411,9 @@ meanSSB80s_silhake <- ss_silverhake |>
 
 Both black sea bass and scup were estimated to be at lower levels early in the time series relative to now. The scup assessment starts in 1984-1985 so we can use those years as a reference. However, BSB starts in the late 80s and earlier assessments (viewed on StockSmart) suggested the early 1980s were closer in scale to the 2001-2002 estimates. So we'll use those as a reference to approximate 1980s biomass. The silver hake assessment is index based and starts with the Bigelow years, but even earlier assessments are on a relative scale so less useful for reference levels for this model. 
 
-Black sea bass mean "80s" SSB is `r meanSSB80s_BSB` which translates to `r meanSSB80s_BSB/111886` t/km2. The model input is 0.01711544 or 1915 t. The original balance multiplied this by 7.5. I'll call it a round 0.12 t/km2 equivalent to 13426 t. 
+Black sea bass mean "80s" SSB is `r format(meanSSB80s_BSB*1, scientific=F)` t which translates to `r format(meanSSB80s_BSB/111886, scientific=F)` t/km2. The model input is 0.01711544 or 1915 t. The original balance multiplied this by 7.5. I'll call it a round 0.12 t/km2 equivalent to 13426 t, over 7 times the initial value but still below the potential B based on the assessment. 
 
-Scup 80s SSB is `r meanSSB80s_scup` which translates to `r meanSSB80s_scup/111886` t/km2. The current scup B is 0.3914088 or 43793 t. So the current B is well above the assessment estimate already and the original balance multiplied it by 5. 
+Scup 80s SSB is `r format(meanSSB80s_scup*1, scientific=F)` t which translates to `r format(meanSSB80s_scup/111886, scientific=F)` t/km2. The current scup B is 0.3914088 or 43793 t. So the current B is well above the assessment estimate already and the original balance multiplied it by 5 (equivalent to 218965 t), which is in the range of the biomass in the assessment since 2010. It would be ideal to keep it below this given the 1980s context for the model.
 
 Lets look at scup mortality sources.
 
@@ -450,7 +457,82 @@ sppmort("Scup")
 ```
 
 
-The main predators of scup are bluefish, dogfish, and weakfish, as well as summer flounder, most of which were increased. 
+The main predators of scup are bluefish, dogfish, and weakfish, as well as summer flounder, most of which were increased to within assessment biomass. But all of which have good diet data so I'm less inclined to change it. The less data driven diets here come from EMAX for megabenthos and other demersals. So I will divert some of them away from scup and back into... other demersals. Scup were originally in demersal benthivores in the EMAX models so this seems reasonable, though it does create a small feedback loop with the top down balanced otherdemersals. 
+
+```{r eval=FALSE}
+# diet checks not run live
+# current proportion of scup in other demersals and megabenthos diets
+MAB.rpath$DC["Scup","OtherDemersals"]
+MAB.rpath$DC["Scup","Megabenthos"]
+
+# current proportion of otherdemersals in the diets of each
+MAB.rpath$DC["OtherDemersals","OtherDemersals"]
+MAB.rpath$DC["OtherDemersals","Megabenthos"]
+```
+
+
+Scup was 0.01167928 of OtherDemersals diet and 0.0003162855 of Megabenthos diet, these will reduced and added to OtherDemersals but some diet will remain so the links are still there. 
+
+Scup remains out of balance after these diet adjustments and I don't want to change the fishery or other diet data. Remaining options include PB and B increases. Scup PB is 0.45 from the EMAX models Demersal benthivores and was also used in NWACS for the same group. They don't seem especially productive so I won't change that assumption.
+
+This leaves us with increasing biomass well above what was estimated for the early 1980s by the assessment. Slightly more than doubling the initial model B to 0.85 balances scup and is 95103 t, more of a 2003 SSB equivalent, but at least not as high as the stock assessment got post 2010.
+
+### The rest
+
+Finally, some adjustments to silver hake and lobster are needed.
+
+The original model balance doubled silver hake biomass, which I would rather avoid because they are predatory. Predation on silver hake has already been adjusted down in the original model balance. One more adjustment there could reduce the predation of otherdemersals on silver hake as done for scup.
+
+Silver hake is 0.002425915 of OtherDemersals diet. We could divert some of this back to OtherDemersals--done. 
+
+With the silver hake assessment based on smoothed trawl survey CPUE, we don't have a check on scale much different from the current input data. Therefore I will make the minimum biomass adjustment necessary to balance silver hake. I'm setting B to 0.38, the original was 0.356, so the B of silver hake in the MAB is about 42517 t.
+
+The last adjustment for balance is to lobsters. 
+
+Lobster mortality sources:
+
+```{r eval=FALSE}
+
+sppmort("AmLobster")
+```
+
+```
+sppmort("AmLobster")
+        Group          variable         value        type
+       <char>            <fctr>         <num>      <char>
+ 1: AmLobster   M2.Macrobenthos  1.005051e+00   predation
+ 2: AmLobster    M2.Megabenthos  8.649728e-01   predation
+ 3: AmLobster              Trap  2.427194e-01     fishery
+ 4: AmLobster M2.OtherDemersals  1.571484e-01   predation
+ 5: AmLobster  M2.SmoothDogfish  8.328122e-02   predation
+ 6: AmLobster     M2.AtlCroaker  6.267523e-02   predation
+ 7: AmLobster      M2.AmLobster  8.927508e-03   predation
+ 8: AmLobster   M2.BlackSeaBass  7.091778e-03   predation
+ 9: AmLobster   M2.SpinyDogfish  6.590764e-03   predation
+10: AmLobster        M2.RedHake  4.406246e-03   predation
+11: AmLobster    M2.LittleSkate  4.298291e-03   predation
+12: AmLobster           SM Mesh  2.256340e-03     fishery
+13: AmLobster            M2.Cod  1.234463e-03   predation
+14: AmLobster    M2.WinterSkate  6.651221e-04   predation
+15: AmLobster           LG Mesh  5.701924e-04     fishery
+16: AmLobster        Fixed Gear  2.912635e-04     fishery
+17: AmLobster      M2.OceanPout  2.896076e-04   predation
+18: AmLobster      M2.Goosefish  1.458661e-04   predation
+19: AmLobster       M2.Fourspot  5.323657e-05   predation
+20: AmLobster      Other Dredge  1.356629e-05       other
+21: AmLobster       Clam Dredge  2.475537e-07     fishery
+22: AmLobster                M0 -9.526825e-01 unaccounted
+```
+
+Here a macrobenthos B adjustment may be warranted first, as the biomass of this group is uncertain. The original balance cut it in half, I will try incremental reductions of 5%. 
+
+Where did the lobster B value come from? Initial is 0.081610130 or 9131 t. 
+
+
+
+
+
+
 
 
 

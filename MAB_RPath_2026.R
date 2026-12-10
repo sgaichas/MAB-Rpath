@@ -737,11 +737,12 @@ MAB.rpath.params$model[Group == 'Sharks', Recreational := Recreational * 0.85]
 # mean 1980-85 SSB from 2025 MT assessment is 272322 t
 # lets say we shouldnt exceed 45% of stockwide B (MAB is 45% of NWACS area)
 # 0.895 t/km2 is 100138 t less than our cap of 122544.8 t
+# 0.9 is 100697 t to give more breathing room in EE
 # MAB.rpath.params$model$Biomass[4]<-MAB.rpath.params$model$Biomass[4]*16
 #MAB.rpath.params$model[Group == 'AtlMackerel', Biomass := Biomass * 16]
 #MAB.rpath.params$model[Group=="AtlMackerel",Biomass := 0.358]
 #MAB.rpath.params$model[Group=="AtlMackerel",Biomass := 0.95] balances without diet change
-MAB.rpath.params$model[Group=="AtlMackerel",Biomass := 0.895]
+MAB.rpath.params$model[Group=="AtlMackerel",Biomass := 0.9]
 
 ### SKG: 4 changes below used previously, otherpelagics top down balanced so keep
 ## OtherPelagics: AtlMackerel -3%, SmPelagics +3% 
@@ -787,7 +788,7 @@ save(MAB.rpath.params, file = "outputs/toppredsplus_MAB_params_Rpath_2026.RData"
 ## Increase biomass by 7.5x 
 # Initial model input is 0.01711544 or 1915 t
 # early 80s SSB approximated from the 2025 MT is 17930 t or 0.1602479
-# lets use 0.12 or 13426 t a bit lower than in original model
+# lets use 0.12 or 13426 t a bit lower than the adjusted value in original model
 # MAB.rpath.params$model$Biomass[8]<-MAB.rpath.params$model$Biomass[8]*7.5
 #MAB.rpath.params$model[Group == 'BlackSeaBass', Biomass := Biomass * 7.5]
 MAB.rpath.params$model[Group == 'BlackSeaBass', Biomass := 0.12]
@@ -798,10 +799,46 @@ MAB.rpath.params$model[Group == 'BlackSeaBass', Biomass := 0.12]
 # MAB.rpath.params$model$Biomass[34]<-MAB.rpath.params$model$Biomass[34]*4
 #MAB.rpath.params$model[Group == 'Scup', Biomass := Biomass * 4]
 
+# Try diet changes first, reduce Scup in OtherDemersals and Megabenthos diets
+# Initial proportions were 0.01167928 in OtherDemersals 
+# and 0.0003162855 in Megabenthos
+# Reduce by 1.15% in Other demersals and by 0.0315% in megabenthos
+MAB.rpath.params$diet[Group=="Scup", OtherDemersals := OtherDemersals - 0.0115]
+MAB.rpath.params$diet[Group=="OtherDemersals", OtherDemersals := OtherDemersals + 0.0115]
+
+MAB.rpath.params$diet[Group=="Scup", Megabenthos := Megabenthos - 0.000315]
+MAB.rpath.params$diet[Group=="OtherDemersals", Megabenthos := Megabenthos + 0.000315]
+
+# What is the smallest B increase that balances the model?
+# initial model input B 0.3914088
+# slightly more than double the initial, 0.85 is 95103 t
+MAB.rpath.params$model[Group == 'Scup', Biomass := 0.85]
+
+
 ### SilverHake ----------------SKG CHANGED------------------------
 ## Increase biomass by 2x (Lucey)
+# initial B is 0.3563156 and assessment is index based so no scale reference
+# minimum possible adjustment for balance is about 15% to 0.4, 44754 t of hake
 # MAB.rpath.params$model$Biomass[37]<-MAB.rpath.params$model$Biomass[37]*2
 #MAB.rpath.params$model[Group == 'SilverHake', Biomass := Biomass * 2]
+MAB.rpath.params$model[Group == 'SilverHake', Biomass := 0.38]
+
+# Try diet changes first, reduce silverhake in otherdemersals diet
+# Silver hake is 0.002425915 of OtherDemersals diet. could put back in otherdemersals
+# Reduce by 0.24% in other demersals
+MAB.rpath.params$diet[Group=="SilverHake", OtherDemersals := OtherDemersals - 0.0024]
+MAB.rpath.params$diet[Group=="OtherDemersals", OtherDemersals := OtherDemersals + 0.0024]
+
+### AmLobster--------------SKG CHANGED-----------------------------
+# First try a smaller downward adjustment to macrobenthos
+# which should be a high B group in the MAB
+# Initial B 91.84416
+# Reduce to 
+MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 75]
+
+
+MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+MAB.rpath
 
 
 ############ Needed? Not unbalanced, rationale not given ################
