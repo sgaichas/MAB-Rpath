@@ -2,7 +2,8 @@
 title: "Balancing rationale 2026"
 author: "Sarah Gaichas"
 date: "`r Sys.Date()`"
-output: html_document
+output:
+  html_document
 ---
 
 ```{r setup, include=FALSE}
@@ -25,7 +26,7 @@ Changing the fishery inputs requires rebalancing the model.
 
 ## Balancing decisions and rationale
 
-The script MAB_Rpath_2026.R in this repository documents the model build. I am saving interim steps.
+The script [MAB_Rpath_2026.R](https://github.com/sgaichas/MAB-Rpath/blob/main/MAB_RPath_2026.R) in this repository documents the model build. I am saving interim steps as well in the `outputs` folder.
 
 Adding new commercial and recreational fishery data makes the initial unbalanced model, now saved under outputs as `unbalanced_MAB_Rpath_2026.Rdata`. 
 
@@ -48,16 +49,16 @@ After top down balancing those groups, there are 23 unbalanced groups in the mod
 
 The original model corrected the side effects on Micronecton and Fourspot by increasing the biomass of each by 20% and 50%. These are data poor groups but smaller adjustments may suffice. 
 
-10% and 20% increases respectively get their EEs into the 95% or less range so we'll start there. This model is `topdownplus2_MAB_Rpath_2026.Rdata`
+A 10% B increase gets Micronecton EE into the 95% or less range and it turns out Fourspot will be balanced by the PB adjustments in the next step. This model is `topdownplus2_MAB_Rpath_2026.Rdata` even though I've now only changed one group plus the top down. Fourspot briefly stays unbalanced...
 
-This leaves 21 groups (5 of them MAFMC managed species):
+This leaves 22 groups (5 of them MAFMC managed species):
 
        AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   
        GelZooplankton   Goosefish    LittleSkate         OceanPout    Odontocetes           Scup           
        Sharks       SilverHake       SmPelagics        SummerFlounder    Weakfish       Windowpane   
-       WinterFlounder   WinterSkate  AtlMenhaden 
+       WinterFlounder   WinterSkate  AtlMenhaden  Fourspot
       
-The original balancing script does all the biomass adjustments first, then PB, QB, and diet adjustments. Increases in the original model to summer flounder and scup took them well above what the assessment B was (I haven't compared bluefish and black sea bass but it may be true for them as well). It would be nice not to have to do this. 
+The original balancing script does all the biomass adjustments first, then PB, QB, and diet adjustments. Increases in the original model to summer flounder and scup took them well above what the assessment B was (I haven't compared bluefish and black sea bass). It would be nice not to have to do this. 
 
 We could first examine the PB and QB parameters for the MAFMC (and other) stocks and then predation mortality of each. The goal is to bring the PB and QB parameters in line with life history, since the base parameters are from another model. Sarah W already did some of this so I have moved that up before doing any further changes to B.
 
@@ -65,14 +66,14 @@ Some initial PB and QB parameters have a source of NWACS listed in the `data/MAB
 
 See the balancing script for notes on bluefish and Atlantic mackerel. 
 
-After applying Sarah W's PB and QB changes first and making only one change to set Atlantic mackerel PB=NWACS, the following 21 groups are out of balance:
+After applying Sarah W's PB and QB changes that were already in the original model first, and then making only one change to set Atlantic mackerel PB=NWACS, the following 19 groups are out of balance:
 
       AmLobster     RiverHerring      AtlMackerel       AtlScallop     BlackSeaBass         Bluefish   
       GelZooplankton      Megabenthos   OceanPout       RedHake       Scup                 Sharks       
       SilverHake   SummerFlounder         Weakfish       Windowpane   WinterFlounder      WinterSkate     
       AtlMenhaden 
 
-We have added megabenthos and red hake, but little skate and odontocetes are now ok. This model is `topdownplus2__PBQB_MAB_Rpath_2026.Rdata`
+We have added megabenthos and red hake, but fourspot, goosefish, smpelagics, little skate, and odontocetes are now ok. This model is `topdownplus2__PBQB_MAB_Rpath_2026.Rdata`
 
 From here I have kept some of the balancing decisions from the original model:
 
@@ -409,7 +410,7 @@ meanSSB80s_silhake <- ss_silverhake |>
   dplyr::summarise(meanSSB = mean(value, na.rm = T))
 ```
 
-Both black sea bass and scup were estimated to be at lower levels early in the time series relative to now. The scup assessment starts in 1984-1985 so we can use those years as a reference. However, BSB starts in the late 80s and earlier assessments (viewed on StockSmart) suggested the early 1980s were closer in scale to the 2001-2002 estimates. So we'll use those as a reference to approximate 1980s biomass. The silver hake assessment is index based and starts with the Bigelow years, but even earlier assessments are on a relative scale so less useful for reference levels for this model. 
+Both black sea bass and scup were estimated to be at lower levels early in the time series relative to now. The scup assessment starts in 1984-1985 so we can use those years as a reference. However, BSB starts in the late 80s and earlier assessments (viewed on [StockSmart](https://apps-st.fisheries.noaa.gov/stocksmart?stockname=Black%20sea%20bass%20-%20Mid-Atlantic%20Coast&stockid=10311)) suggested the early 1980s were closer in scale to the 2001-2002 estimates. So we'll use those as a reference to approximate 1980s biomass. The silver hake assessment is index based and starts with the Bigelow years, but even earlier assessments are on a relative scale so less useful for reference levels for this model. 
 
 Black sea bass mean "80s" SSB is `r format(meanSSB80s_BSB*1, scientific=F)` t which translates to `r format(meanSSB80s_BSB/111886, scientific=F)` t/km2. The model input is 0.01711544 or 1915 t. The original balance multiplied this by 7.5. I'll call it a round 0.12 t/km2 equivalent to 13426 t, over 7 times the initial value but still below the potential B based on the assessment. 
 
@@ -523,10 +524,113 @@ sppmort("AmLobster")
 21: AmLobster       Clam Dredge  2.475537e-07     fishery
 22: AmLobster                M0 -9.526825e-01 unaccounted
 ```
+Huge changes to macrobenthos don't make that much difference to the lobster EE.
 
-Here a macrobenthos B adjustment may be warranted first, as the biomass of this group is uncertain. The original balance cut it in half, I will try incremental reductions of 5%. 
+While macrobenthos causes the most lobster mortality, the proportion of lobster in the macrobenthos diet is very small. The same is true of megabenthos. 
 
 Where did the lobster B value come from? Initial is 0.081610130 or 9131 t. 
+
+According to the [2025 Lobster benchmark assessment overview](https://asmfc.org/wp-content/uploads/2025/11/AmericanLobsterStockAssmtOverview_Oct2025.pdf), Southern New England (SNE) nlobsters have declined to a low level since the 1980s. Table 41 of the [full assessment](https://asmfc.org/wp-content/uploads/2025/11/AmLobsterBenchmarkAssessment_PeerReviewReport_Oct2025_web.pdf) gives SNE spawning stock biomass estimates (female only) for 1980-1985 averaging 7.5 million pounds for 9.5 million females. Total population abundance averaged 17.67 million individuals. Backing out average weight of a lobster from female SSB only we estimate the early 80s biomass of SNE lobster to be (7.5/9.5*17.67) 13.95 million pounds or 6328 t. 
+
+So we don't have any room to increase lobster B. Peak lobster B from the assessment was 52 million in 1998, or 23586 t. Model initial B is just over 20 million pounds or roughly 25 million individuals, observed around 1987 and again as the stock declined in 2002. As of 2023 stock abundance was estimated at 5 million, around 3.95 million pounds or 1792 t (0.016 t/km2).
+
+Diet adjustments may be the best way to deal with this.
+
+I took about 2/3 of the macrobenthos and megabenthos diet that was on lobster and redirected it to megabenthos. This preserves the rank order of mortality sources but keeps lobster in balance without increasing its biomass.
+
+With that the model is balanced. It is saved as `MAB_Rpath_2026.Rdata` and its parameter file is `MAB_params_Rpath_2026.Rdata`
+
+EE values ranked, demonstrating that some of our MAFMC managed species are running fairly close to the edge.
+
+```
+> check.ee(MAB.rpath)
+                Group         EE
+               <char>      <num>
+ 1:          Bluefish 0.98371261
+ 2:       AtlMackerel 0.98333925
+ 3:           RedHake 0.97997854
+ 4:      RiverHerring 0.97351113
+ 5:        SilverHake 0.97227212
+ 6:       Odontocetes 0.95872502
+ 7:          Weakfish 0.95799045
+ 8:    SummerFlounder 0.95387774
+ 9:      Mesopelagics 0.95000000
+10:              Scup 0.94576707
+11:            Sharks 0.93790813
+12:  Microzooplankton 0.93034048
+13:    OtherDemersals 0.90000000
+14:        SmPelagics 0.90000000
+15:      BlackSeaBass 0.89402137
+16:        AtlScallop 0.88660012
+17:          Bacteria 0.88051762
+18:        YTFlounder 0.87770547
+19:          Detritus 0.86956707
+20:      Macrobenthos 0.85301630
+21:  OtherCephalopods 0.85000000
+22:     OtherPelagics 0.85000000
+23:      OtherShrimps 0.85000000
+24:      SmFlatfishes 0.85000000
+25:         AmLobster 0.84298429
+26:        LgCopepods 0.82825547
+27:       Micronekton 0.82476789
+28:       Megabenthos 0.81566767
+29:    GelZooplankton 0.81553236
+30:        Butterfish 0.81039892
+31:        Windowpane 0.80533142
+32:          SurfClam 0.73615277
+33:          Fourspot 0.73234480
+34:        SmCopepods 0.70528446
+35:       OceanQuahog 0.69701630
+36:         OceanPout 0.69335606
+37:         Goosefish 0.67150981
+38:            Loligo 0.65515413
+39:       AtlMenhaden 0.64982583
+40:    WinterFlounder 0.64892487
+41: SouthernDemersals 0.59296137
+42:     Phytoplankton 0.52867946
+43:             Illex 0.52830748
+44:       WinterSkate 0.47819042
+45:       OtherSkates 0.43928508
+46:          SeaBirds 0.41511627
+47:             Krill 0.40148811
+48:               Cod 0.40148228
+49:        AtlCroaker 0.34877182
+50:       LittleSkate 0.29904560
+51:      SpinyDogfish 0.21632748
+52:      BaleenWhales 0.18466069
+53:     SmoothDogfish 0.10121279
+54:               HMS 0.08905778
+55:        Fixed Gear 0.00000000
+56:         HMS Fleet 0.00000000
+57:           LG Mesh 0.00000000
+58:             Other 0.00000000
+59:           SM Mesh 0.00000000
+60:       Clam Dredge 0.00000000
+61:      Other Dredge 0.00000000
+62:           Pelagic 0.00000000
+63:    Scallop Dredge 0.00000000
+64:              Trap 0.00000000
+65:      Recreational 0.00000000
+66:        PurseSeine 0.00000000
+```
+
+Full model:
+
+```{r}
+load(here::here("outputs/MAB_params_Rpath_2026.Rdata"))
+
+MAB.rpath<-Rpath::rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
+
+MAB.rpath
+
+webplot(MAB.rpath,labels = T, fleets=T)
+
+```
+
+
+Until I run it dynamically and find out it needs more work...
+
+
 
 
 

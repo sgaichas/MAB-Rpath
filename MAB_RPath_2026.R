@@ -347,9 +347,10 @@ MAB.rpath.params$model[Group=="Micronekton",Biomass := Biomass*1.1]
 ### Fourspot ---------------SKG CHANGED-----------------------------------------
 ## Increase biomass by 1.5x (Lucey)
 # this was a side effect of top down balancing Other groups above
+# and by the end it doesnt need adjustment at all so skip it here
 # MAB.rpath.params$model$Biomass[12]<-MAB.rpath.params$model$Biomass[12]*1.5
 # MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.5]
-MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.2]
+#MAB.rpath.params$model[Group == 'Fourspot', Biomass := Biomass * 1.2]
 
 ## Run model
 MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
@@ -635,6 +636,7 @@ MAB.rpath.params$diet[Group == 'SilverHake', Macrobenthos := 0]
 MAB.rpath.params$diet[Group == 'SmFlatfishes', Macrobenthos := 0]
 MAB.rpath.params$diet[Group == 'SmoothDogfish', Macrobenthos := 0]
 MAB.rpath.params$diet[Group == 'SouthernDemersals', Macrobenthos := 0]
+MAB.rpath.params$diet[Group == 'SpinyDogfish', Macrobenthos := 0]
 MAB.rpath.params$diet[Group == 'SummerFlounder', Macrobenthos := 0]
 MAB.rpath.params$diet[Group == 'Weakfish', Macrobenthos  := 0]
 MAB.rpath.params$diet[Group == 'Windowpane', Macrobenthos := 0]
@@ -834,7 +836,16 @@ MAB.rpath.params$diet[Group=="OtherDemersals", OtherDemersals := OtherDemersals 
 # which should be a high B group in the MAB
 # Initial B 91.84416
 # Reduce to 
-MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 75]
+#MAB.rpath.params$model[Group=="Macrobenthos",Biomass := 91.84416]
+
+# reduce lobster in macro and megabenthos diet
+# original proportions 0.00005320172 in macrobenthos and 0.0005747446 in mega
+# cut by about 2/3?
+MAB.rpath.params$diet[Group=="AmLobster", Macrobenthos := Macrobenthos - 0.000035]
+MAB.rpath.params$diet[Group=="Megabenthos", Macrobenthos := Macrobenthos + 0.000035]
+
+MAB.rpath.params$diet[Group=="AmLobster", Megabenthos := Megabenthos - 0.00035]
+MAB.rpath.params$diet[Group=="Megabenthos", Megabenthos := Megabenthos + 0.00035]
 
 
 MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
@@ -1208,7 +1219,7 @@ check.rpath.params(MAB.rpath.params)
 MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
 check.ee(MAB.rpath)
 
-#webplot(MAB.rpath,labels = T)
+#webplot(MAB.rpath,labels = T, fleets=T)
 #Save files
 save(MAB.rpath, file = "outputs/MAB_Rpath_2026.RData")
 save(MAB.rpath.params,file = "outputs/MAB_params_Rpath_2026.RData")
