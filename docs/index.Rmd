@@ -14,3 +14,5 @@ output: html_document
 <a href="https://sgaichas.github.io/MAB-Rpath/MAB_MSE_test.html" target="_blank">Initial MSE testing - June 18 2026</a> 
 
 <a href="https://sgaichas.github.io/MAB-Rpath/Balancing2026.html" target="_blank">Rationale for rebalancing the model - December 2 2026</a> 
+
+<a href="https://sgaichas.github.io/MAB-Rpath/MAB_MSE_setup_2026mod.html" target="_blank">Set up MSE with updated model - December 11 2026</a> 

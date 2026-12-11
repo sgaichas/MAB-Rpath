@@ -3,6 +3,8 @@ title: "MAB Rpath MSE with revised model"
 author: "Sarah Gaichas"
 date: "`r format(Sys.time(), '%B %d, %Y')`"
 output: html_document
+editor_options: 
+  chunk_output_type: inline
 ---
 
 ```{r setup, include=FALSE}
@@ -46,7 +48,7 @@ webplot(MAB, labels=T, fleets=T, highlight = 'SummerFlounder')
 
 These are the diets of the MAFMC species.
 
-```{r}
+```{r, fig.width=10, fig.asp=1}
 mafmc <- c("AtlMackerel",
            "BlackSeaBass",
            "Bluefish",
@@ -95,7 +97,7 @@ dietplot
 
 These are the mortality sources of the MAFMC species.
 
-```{r}
+```{r, fig.width=10, fig.asp=1}
 check.mort <- function(rpath.obj, group){
   model.out <- data.table::as.data.table(Rpath::write.Rpath(rpath.obj, morts = T))
   group.mort <- model.out[Group == group]
@@ -294,6 +296,195 @@ MAB.data |>
 # Single species assessments and reference points
 
 Now fit simple models to the datasets to estimate reference points. Alternatively, reference points could be scaled from the assessments to the scale in this model.
+
+A surplus production model function from the NEFMC pMSE found in lines 589-677 here https://github.com/lkerr/groundfish-MSE/blob/JJ-EBFM/functions/hydra/mp_functions.R The original code is in the first code block, not executed, and the modified code is in the second code block.
+
+```{r, eval=FALSE}
+#### fit surplus production models for the stock complex assessments
+do_prodmodel_assess <- function(input_dat,
+                                type = "Fox",
+                                #complex_id = 1,
+                                fixdep = TRUE,
+                                depinit = 0.4) {
+  #type details what production model is fit
+  # "Fox" 
+  # "Schaefer" (n fixed at 2)
+  # "PT" Pella-Tomlinson (n estimated)
+  # "State-Space" SS P-T
+  #print(type)
+  complex_id <- as.integer(type[[2]])
+  type <- type[[1]]
+  
+  # complex_id is a coded variable to pull the appropriate prior
+  # 1 - Feeding based grouping, Piscivores
+  # 2 - Feeding based grouping, Benthivores
+  # 3 - Feeding based grouping, Planktivores
+  # 4 - ecosystem
+  # 5 - gear based grouping, demersal trawl (e.g. Haddock and cod)
+  # 6 - gear based grouping, flounders
+  # 7 - gear based grouping, pelagics (including silver hake)
+  #print(complex_id)
+  sp_priors <- tibble(id = 1:4) %>% 
+    mutate(r = c(0.408,0.623,0.896,0.530),
+           msy = c(81689,26865,22198,73446))
+    # mutate(r = case_when(
+    #   complex_id == 1 ~ 0.408, #piscivores
+    #   complex_id == 2 ~ 0.623, #benthivores
+    #   complex_id == 3 ~ 0.896, #plantivores
+    #   complex_id == 4 ~ 0.530, #ecosystem
+    #   TRUE ~ NA), #slots to add the gear based elements
+    # #),
+    # msy = case_when(
+    #   complex_id == 1 ~ 81689, #piscivores
+    #   complex_id == 2 ~ 26865, #benthivores
+    #   complex_id == 3 ~ 22198, #planktivores
+    #   complex_id == 4 ~ 73446, #ecosystem
+    #   TRUE ~ NA), #slots to add the gear based elements
+    # )
+  
+  
+  
+  input_dat <- data.frame(input_dat)
+  
+  input_dat <- input_dat %>% 
+    dplyr::rename(index = biomass) %>% 
+    mutate(cv = 0.3,
+           index = index/1000
+           ) %>% 
+    slice(-c(1,nrow(.)))
+  
+  #prepare the data for the assessment call
+  sp_data <- new("Data") #need to figure out how to access this without loading whole SAMtool namespace, need help with S4.
+  
+  sp_data@Ind = matrix(input_dat$index, nrow = 1)
+  sp_data@Cat = matrix(input_dat$catch, nrow = 1)
+  sp_data@CV_Ind = matrix(input_dat$cv, nrow = 1)
+  
+  #fit the production model
+  if (type == "Fox") model_fit <- SAMtool::SP_Fox(Data = sp_data,
+                                                  fix_dep = fixdep,
+                                                  start = list(dep = depinit))
+  if (type == "Schaefer") model_fit <- SAMtool::SP(Data = sp_data,
+                                                   fix_dep = fixdep,
+                                                   start = list(dep = depinit,
+                                                                n=2,
+                                                                q=1))
+                                                   #prior = list(r = c(0.2, 0.10),
+                                                  #              MSY = c(50000, 0.2)))
+  if (type == "PT") model_fit <- SAMtool::SP(Data = sp_data,
+                                             fix_dep = fixdep,
+                                             fix_n = FALSE, 
+                                             start = list(dep = depinit,
+                                                          n=2))
+  if (type == "State-Space") model_fit <- SAMtool::SP_SS(Data = sp_data,
+                                                         fix_dep = fixdep,
+                                                         fix_n = TRUE, 
+                                                         fix_sigma = TRUE,
+                                                         fix_tau = TRUE,
+                                                         start = list(dep = depinit,
+                                                                      n=2, q=1),
+                                                         #prior = list(r = c(0.4,0.2), MSY = c(82000,0.2)))
+                                                         prior = list(r = c(as.numeric(sp_priors$r[complex_id]), 0.2),
+                                                                      MSY = c(as.numeric(sp_priors$msy[complex_id]), 0.2)))
+  #return the results
+  return(model_fit)
+}
+```
+
+
+```{r, eval=FALSE}
+#### fit surplus production models for the stock complex assessments
+do_prodmodel_assess <- function(input_dat,
+                                type = "Fox",
+                                #complex_id = 1,
+                                fixdep = TRUE,
+                                depinit = 0.4) {
+  #type details what production model is fit
+  # "Fox" 
+  # "Schaefer" (n fixed at 2)
+  # "PT" Pella-Tomlinson (n estimated)
+  # "State-Space" SS P-T
+  #print(type)
+  complex_id <- as.integer(type[[2]])
+  type <- type[[1]]
+  
+  # complex_id is a coded variable to pull the appropriate prior
+  # 1 - Feeding based grouping, Piscivores
+  # 2 - Feeding based grouping, Benthivores
+  # 3 - Feeding based grouping, Planktivores
+  # 4 - ecosystem
+  # 5 - gear based grouping, demersal trawl (e.g. Haddock and cod)
+  # 6 - gear based grouping, flounders
+  # 7 - gear based grouping, pelagics (including silver hake)
+  #print(complex_id)
+  sp_priors <- tibble(id = 1:4) %>% 
+    mutate(r = c(0.408,0.623,0.896,0.530),
+           msy = c(81689,26865,22198,73446))
+    # mutate(r = case_when(
+    #   complex_id == 1 ~ 0.408, #piscivores
+    #   complex_id == 2 ~ 0.623, #benthivores
+    #   complex_id == 3 ~ 0.896, #plantivores
+    #   complex_id == 4 ~ 0.530, #ecosystem
+    #   TRUE ~ NA), #slots to add the gear based elements
+    # #),
+    # msy = case_when(
+    #   complex_id == 1 ~ 81689, #piscivores
+    #   complex_id == 2 ~ 26865, #benthivores
+    #   complex_id == 3 ~ 22198, #planktivores
+    #   complex_id == 4 ~ 73446, #ecosystem
+    #   TRUE ~ NA), #slots to add the gear based elements
+    # )
+  
+  
+  
+  input_dat <- data.frame(input_dat)
+  
+  input_dat <- input_dat %>% 
+    dplyr::rename(index = biomass) %>% 
+    mutate(cv = 0.3,
+           index = index/1000
+           ) %>% 
+    slice(-c(1,nrow(.)))
+  
+  #prepare the data for the assessment call
+  sp_data <- new("Data") #need to figure out how to access this without loading whole SAMtool namespace, need help with S4.
+  
+  sp_data@Ind = matrix(input_dat$index, nrow = 1)
+  sp_data@Cat = matrix(input_dat$catch, nrow = 1)
+  sp_data@CV_Ind = matrix(input_dat$cv, nrow = 1)
+  
+  #fit the production model
+  if (type == "Fox") model_fit <- SAMtool::SP_Fox(Data = sp_data,
+                                                  fix_dep = fixdep,
+                                                  start = list(dep = depinit))
+  if (type == "Schaefer") model_fit <- SAMtool::SP(Data = sp_data,
+                                                   fix_dep = fixdep,
+                                                   start = list(dep = depinit,
+                                                                n=2,
+                                                                q=1))
+                                                   #prior = list(r = c(0.2, 0.10),
+                                                  #              MSY = c(50000, 0.2)))
+  if (type == "PT") model_fit <- SAMtool::SP(Data = sp_data,
+                                             fix_dep = fixdep,
+                                             fix_n = FALSE, 
+                                             start = list(dep = depinit,
+                                                          n=2))
+  if (type == "State-Space") model_fit <- SAMtool::SP_SS(Data = sp_data,
+                                                         fix_dep = fixdep,
+                                                         fix_n = TRUE, 
+                                                         fix_sigma = TRUE,
+                                                         fix_tau = TRUE,
+                                                         start = list(dep = depinit,
+                                                                      n=2, q=1),
+                                                         #prior = list(r = c(0.4,0.2), MSY = c(82000,0.2)))
+                                                         prior = list(r = c(as.numeric(sp_priors$r[complex_id]), 0.2),
+                                                                      MSY = c(as.numeric(sp_priors$msy[complex_id]), 0.2)))
+  #return the results
+  return(model_fit)
+}
+```
+
+## NO CODE CHANGES BELOW HERE SO NOT DOING ALL SPECIES YET BUT IS USING NEW MODEL
 
 In this example we use Gavin's code from his 2022 CINAR course directly from [my-first-mse](https://github.com/gavinfay/cinar-mse/blob/main/materials/exercises/day-01/my-first-mse.Rmd))
 
