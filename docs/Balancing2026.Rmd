@@ -172,7 +172,13 @@ Also I'm noticing that macrobenthos do not eat surfclam or ocean quahog but they
 
 This mistake extends to lobster diet and megabenthos diet as well. I will make corrections to lobster and macrobenthos diet in the balancing script but the megabenthos diet has to completely change because it formerly averaged the diets of filterers and other megabenthos which have completely different diets, and no filterers beyond our three commercial bivalve groups are left. Changes were made to the file `MAB_diet.R` to update the base megabenthos diet to reflect the Megabenthos- other group in EMAX. I'll note this gives the group the same diet proportions as AmLobster, which was split from Megabenthos- other. 
 
-Once this was done, Surfclam and OceanQuahog have predation mortality from other benthos. In the first iteration I apportioned predation in proportion to model biomass for SurfClam and OceanQuahog. Ocean Quahog proportions in diet had to be reduced because they have far lower PB and QB parameters (in line with their very long life--though a higher PB may be warranted because they have such a young/small age at maturity) than SurfClam. I think it is also justifiable to have a lower proportion of predation on Ocean Quahog due to their deeper distribution. Would they overlap perfectly with Lobster or the other suites of benthic invertebrates? Perhaps not. Unfortunately I can find no documentation of how the original EMAX diets for benthic groups were derived to make a better split. I simply retained diet proportions from the fourth decimal place on for OceanQuahog.  Remaining macrobenthos, lobster, and megabenthos diet proportions were reverted to Megabenthos where they were attributed in the first place. This results in approximately equal utilization of OceanQuahog and SurfClam in the ecosystem; perhaps a reasonable assumption given no other information? That additional predation also balanced Megabenthos as a bonus. 
+Further, a different unassimilated production rate (0.3) should have been applied to these groups to keep them consistent with megabenthos and scallops. I've applied is now.
+
+Finally, after the initial balance it became clear that SurfClam PB is probably too high relative to OceanQuahog. SurfClams live to 30 years but had the same PB as scallops, max age 20. EMAX estimated Megabenthos- filterers to have PB of 0.8. NWACS raised this to 1.2, then here it became 1.5. EMAX Megabenthos- other had PB of 1.5. However the EMAX model parameters at the end of the tech memo have PB of 8.42 for this group, so the documentation is inconsistent. 
+
+I've set SurfClam PB to 1. This required slightly adjusting the diets
+
+Once this was done, Surfclam and OceanQuahog have predation mortality from other benthos. In the first iteration I apportioned predation in proportion to model biomass for SurfClam and OceanQuahog. Ocean Quahog proportions in diet had to be reduced because they have far lower PB and QB parameters (in line with their very long life--though a higher PB may be warranted because they have such a young/small age at maturity) than SurfClam. I think it is also justifiable to have a lower proportion of predation on Ocean Quahog due to their deeper distribution. Would they overlap perfectly with Lobster or the other suites of benthic invertebrates? Perhaps not. Unfortunately I can find no documentation of how the original EMAX diets for benthic groups were derived to make a better split. I generally retained diet proportions from the fourth decimal place on for OceanQuahog.  Remaining macrobenthos, lobster, and megabenthos diet proportions were reverted to Megabenthos where they were attributed in the first place. This results in slightly more utilization of OceanQuahog than SurfClam in the ecosystem. That additional predation also balanced Megabenthos as a bonus. 
 
 This model is called `SCOQpredation_MAB_Rpath_2026.Rdata` and it has the following 7 groups out of balance:
 
@@ -182,7 +188,7 @@ In the original model, cutting Macrobenthos B in half balanced Lobster. Macroben
 
 I have not yet increased the B of any other groups to balance them, which is how the MAFMC managed species above were originally balanced.
 
-Here are detailed rationales for the MAFMC managed species adjustments for our runs. 
+Here are detailed rationales for the other MAFMC managed species adjustments for our runs. 
 
 ### Atlantic mackerel
 
@@ -628,7 +634,7 @@ webplot(MAB.rpath,labels = T, fleets=T)
 ```
 
 
-Until I run it dynamically and find out it needs more work...
+Until I run it dynamically and find out it needs more work... I lowered SurfClam PB as noted above.
 
 
 

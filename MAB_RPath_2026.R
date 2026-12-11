@@ -14,7 +14,7 @@
 #
 
 # Thu May 16 10:02:08 2024 ------------------------------
-# 29 October 2026
+# 29 October 2026 - 11 December 2026
 
 ## Load libraries, packages and functions
 # remotes::install_github('NOAA-EDAB/Rpath')
@@ -73,9 +73,11 @@ MAB.rpath.params$model[Type > 0 & Type < 3, Unassim := 0]
 #Increase unassim to 0.4 for zooplankton
 MAB.rpath.params$model[Group %in% c('Microzooplankton', 'SmCopepods', 'LgCopepods'), Unassim := 0.4]
 
+#------------------SKG CHANGED to add SurfClam and OceanQuahog------------------
 #Increase unassim to 0.3 for other detritavores
 MAB.rpath.params$model[Group %in% c('AmLobster', 'Macrobenthos', 'Megabenthos', 
-                                 'AtlScallop', 'OtherShrimps'), Unassim := 0.3]
+                                 'AtlScallop', 'OtherShrimps',
+                                 'SurfClam', 'OceanQuahog'), Unassim := 0.3]
 
 ## Add detrital fate and set discards to 0
 MAB.rpath.params$model[,Detritus:=c(rep(1,nliving),rep(0,ndead),rep(1,nfleets))]
@@ -238,7 +240,7 @@ MAB.rpath.params$model[Group == 'Detritus', "Other Dredge.disc" := 0]
 clam.d<-c(rep(0,(nliving+ndead)),rep(NA,nfleets))
 MAB.rpath.params$model[, "Clam Dredge.disc" := clam.d]
 
-### Clam Dredge ---------------------------------------------------
+### Recreational ---------------------------------------------------
 rec.d<-c(rep(0,(nliving+ndead)),rep(NA,nfleets))
 MAB.rpath.params$model[, "Recreational.disc" := rec.d]
 
@@ -440,6 +442,14 @@ MAB.rpath.params$model[Group=="OtherCephalopods", PB := 3]
 MAB.rpath.params$model[Group=="Macrobenthos", PB := 2.5]
 MAB.rpath.params$model[Group=="AmLobster", PB := 1.5]
 MAB.rpath.params$model[Group=="OceanQuahog", PB := 0.05]
+
+#### SKG: SurfClam PB Change
+# SurfClams live to 30 years but had the same PB as scallops, max age 20
+# EMAX estimated Megabenthos- filterers to have PB of 0.8
+# NWACS raised this to 1.2, then here it became 1.5
+# EMAX Megabenthos- other had PB of 1.5
+# revert to at EMAX 0.8 or just 1.0
+MAB.rpath.params$model[Group=="SurfClam", PB := 1.0]
 
 ## QB changes --------------------------------------------------------------
 
@@ -648,6 +658,7 @@ MAB.rpath.params$diet[Group == 'YTFlounder', Macrobenthos := 0]
 # Megabenthos-filterers with AtlScallop
 # Redistributing as noted in the MAB_diet.R script for 3 groups
 # Some adjustments for deeper habitat of OQ, lower predation on them and add to Megabenthos
+# Smaller adjustments to surfclam after reducing their PB
 
 # Lobster diet adjustments to include OQ and SC
 ###      diet proportion of Megabenthos- filterers that is not AtlScallop
@@ -658,7 +669,7 @@ MAB.rpath.params$diet[Group == 'YTFlounder', Macrobenthos := 0]
 ###      preyper for each is therefore OQ: 0.01424094 and SC 0.03030231
 ###      Instead it is summed with Megabenthos- other in the next line
 ###      Megabenthos should have it subtracted out and be 0.02404645
-MAB.rpath.params$diet[Group == 'OceanQuahog', AmLobster := 0.00004094]
+MAB.rpath.params$diet[Group == 'OceanQuahog', AmLobster := 0.01424094 - 0.0142]
 MAB.rpath.params$diet[Group == 'SurfClam', AmLobster := 0.03030231]
 MAB.rpath.params$diet[Group == 'Megabenthos', AmLobster := 0.02404645 + 0.0142]
 
@@ -671,9 +682,9 @@ MAB.rpath.params$diet[Group == 'Megabenthos', AmLobster := 0.02404645 + 0.0142]
 ###      preyper for each is therefore OQ: 0.002147482 and SC 0.004569479
 ###      Instead it is summed with Megabenthos- other in the next line
 ###      Megabenthos should have it subtracted out and be 0.002225881
-MAB.rpath.params$diet[Group == 'OceanQuahog', Macrobenthos := 0.000007482]
-MAB.rpath.params$diet[Group == 'SurfClam', Macrobenthos := 0.004569479]
-MAB.rpath.params$diet[Group == 'Megabenthos', Macrobenthos := 0.002225881 + 0.00214]
+MAB.rpath.params$diet[Group == 'OceanQuahog', Macrobenthos := 0.002147482 - 0.0021]
+MAB.rpath.params$diet[Group == 'SurfClam', Macrobenthos := 0.004569479 - 0.001]
+MAB.rpath.params$diet[Group == 'Megabenthos', Macrobenthos := 0.002225881 + 0.0021 + 0.001]
 
 # Megabenthos diet adjustments to include OQ and SC
 # Megabenthos diet has already been changed in MAB_diet.R to reflect
@@ -685,9 +696,9 @@ MAB.rpath.params$diet[Group == 'Megabenthos', Macrobenthos := 0.002225881 + 0.00
 ###      preyper for each is therefore OQ: 0.01424094 and SC 0.03030231
 ###      Instead it is summed with Megabenthos- other in the next line
 ###      Megabenthos should have it subtracted out and be 0.02404646
-MAB.rpath.params$diet[Group == 'OceanQuahog', Megabenthos := 0.00004094]
-MAB.rpath.params$diet[Group == 'SurfClam', Megabenthos := 0.03030231]
-MAB.rpath.params$diet[Group == 'Megabenthos', Megabenthos := 0.02404645 + 0.0142]
+MAB.rpath.params$diet[Group == 'OceanQuahog', Megabenthos := 0.01424094 - 0.0142]
+MAB.rpath.params$diet[Group == 'SurfClam', Megabenthos := 0.03030231 - 0.0075]
+MAB.rpath.params$diet[Group == 'Megabenthos', Megabenthos := 0.02404645 + 0.0142 + 0.0075]
 
 
 MAB.rpath<-rpath(MAB.rpath.params,eco.name='Mid-Atlantic Bight')
