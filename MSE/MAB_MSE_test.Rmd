@@ -789,6 +789,15 @@ catch[, type := 'catch']
 
 output <- rbindlist(list(biomass, catch))
 output[, HCR := 'HCR_mineft']
+
+MAB.min <- MAB.full
+
+#produce and save indicators 
+source(here("MAB-Indicators.R"))
+indicators1 <- indicators
+indicators1 <- data.table(indicators1)
+indicators1[, HCR := 'HCR_mineft']
+
 ```
 
 ## Rerun simulation but with max effort taken rather than min
@@ -924,5 +933,18 @@ output2[, HCR := 'HCR_maxeft']
 
 output <- rbindlist(list(output, output2))
 
+
 saveRDS(output, file = here('MSE', 'MS_MAFMC_HCR.rds'))
+
+MAB.max <- MAB.full
+
+# produce and save indicators
+source(here("MAB-Indicators.R"))
+indicators2 <- indicators
+indicators2 <- data.table(indicators2)
+indicators2[, HCR := 'HCR_maxeft']
+
+indicators <- rbindlist(list(indicators1, indicators2))
+
+saveRDS(indicators, file = here('MSE', 'MSE_MAFMC_indicators.rds'))
 ```

@@ -22,12 +22,12 @@ source_url('https://raw.githubusercontent.com/NOAA-EDAB/Rpath/sense_beta/R/ecose
 
 #Load balanced model
 load(here("outputs/MAB_params_Rpath_no_disc.RData"))
-load(here("outputs/MAB_Rpath_no_disc.RData"))
+load(here("outputs/MAB_Rpath.RData"))
 
 #Set up model with group names and types
 groups<-as.vector(MAB.rpath$Group)
 #Count number of each group type
-#ngroups <- nrow(MAB.rpath.params)
+ngroups <- nrow(MAB.rpath.params)
 nliving <- nrow(MAB.rpath.params$model[Type <  2, ])
 ndead   <- nrow(MAB.rpath.params$model[Type == 2, ])
 #Identify index of pp
