@@ -20,9 +20,11 @@ Performance metrics will include target species biomass, catch, and catch variab
 
 The MAB Rpath model [Weisberg et al 2026](https://esajournals.onlinelibrary.wiley.com/doi/10.1002/eap.70303) was updated with revised fisheries data (MRIP recreational landings, commercial landings, menhaden landings) and rebalanced with particular attention to the MAFMC managed species to keep them within the ranges of biomass and productivity estimated by the most recent assessments for each stock. Documentation of model changes are [here](https://sgaichas.github.io/MAB-Rpath/Balancing2026.html).
 
-TODO: Review model pedigree and see if it needs any changes after the update.
+The [model pedigree](https://github.com/sgaichas/MAB-Rpath/blob/main/data/MAB_data_pedigree.csv) was left unchanged after the update. The assignments still reflect which group's parameters were based directly on data from the system, were borrowed from adjacent systems, or were changed in balancing.
 
 The steps required for this analysis include:
+
+### Ecosense
 
 1.  Generation of the ensemble of feasible ecosystem models in ecosense. See [ecosense vignette](https://noaa-edab.github.io/Rpath/articles/ecosense.html). This is a test using the same setup as in the vignette. We will want to increase the number of runs until we keep probably 100 or more ecosystems?
 
@@ -83,6 +85,8 @@ for (i in KEPT) {
   ecos[[k]] <- Rpath::rsim.run(MABsense, method='AB') # run rsim.run on the generated system
   print(c("Ecosystem no.",k,"out of",nkept)) # progress output to console
 }
+
+saveRDS(ecos, here::here("MSE/testsense/ecos.rds"))
 
 relB_ecos <- as.list(rep(NA,length(KEPT))) # list to output relative biomass
 k <- 0
@@ -171,7 +175,13 @@ abline(h=1, lty=2)
 
 ```
 
-Ecosense works for a simple perturbation but with this model we need to generate more than 10000 to get 100 that work.
+Ecosense works for a simple perturbation but with this model we need to generate more than 100000 to get 100 that work.
+
+We have saved the `ecos` list object with our 10 kept ecosystems to use in a test MSE loop below.
+
+We can likely modify this code to `purrr::map` it by converting the ecosense generation loops into functions.
+
+### MSE
 
 In each of the saved feasible ecosystems (can be done in parallel):
 
@@ -203,6 +213,179 @@ In each of the saved feasible ecosystems (can be done in parallel):
         - short term (first 5 years) and long term (last 10 years) average catch and biomass,
         - number of (consecutive?) years above/below B reference points
         - total catch and species catch diversity by fleet
+
+Example code implementing the assessment and MSE loop in each kept ecosystem
+
+```{r}
+
+# setforcing function takes ecosystem model object, parameter object, years and option
+# and sets up a forcing scenario with hardcoded options 1-3 above
+# which could include fishing only or fishing plus other forcing
+# use this function for both history and MSE?
+setforcing <- function(mod, modparams, years, option){
+  
+  mod <- mod
+  modparams <- modparams
+  years <- years
+  
+  mod.scene <- Rpath::rsim.scenario(mod, modparams, years = years)
+  
+  if(option==1){ #no fishing, ramps up to heavy fishing, back to baseline fishing
+    
+    gears <- names(mod$type[mod$type==3]) #all gears
+
+    if(length(years) < 5) stop("enter at least 5 years for this option")
+    
+    yrsnofish <- round(length(years)/3)
+    yrshigherfish <- round(yrsnofish/3)
+    
+    # all gears set lower than original because high values wipe out our rec spp
+    effmod <- 1.5
+    effmodhi <- 2
+    effhi <- 3
+    
+    for(i in gears){
+      
+      
+      mod.scene <- Rpath::adjust.fishing(mod.scene, parameter = 'ForcedEffort', group = i,
+                                         sim.year = years[1]:years[yrsnofish + 4*yrshigherfish], 
+                                         value = c(rep(0, yrsnofish), rep(effmod, yrshigherfish),
+                                                   rep(effmodhi, yrshigherfish), rep(effhi, yrshigherfish),
+                                                   rep(effmod, yrshigherfish)))
+    }
+    
+    mod.run <- Rpath::rsim.run(mod.scene, years = years)
+    
+    return(mod.run)
+  }
+  
+  
+}
+
+#test
+MAB.hist1 <- setforcing(MAB.rpath, MAB.rpath.params, years = 1983:2022, option = 1)
+
+
+GenData <- function(Rsim.output, group, sim.year, Sigma = 0.3, bias = 1, freq = 1){
+  # This routine generates data (unbiased generally) for the biological groups 
+  #and returns the appropriate object
+  
+  node     <- Rpath::extract.node(Rsim.output, group)
+  TrueBio  <- node$AnnualBiomass[which(names(node$AnnualBiomass) == sim.year)]
+  Observed <- c()
+  for(Iyear in seq_along(sim.year)){
+    if (Iyear %% freq == 0){
+      Observed[Iyear] <- TrueBio[Iyear] * exp(rnorm(1, 0, Sigma) - Sigma^2/2)
+    } else Observed[Iyear] <- -1
+  }
+  Catch <- as.numeric(node$AnnualTotalCatch[which(names(node$AnnualBiomass) == sim.year)])
+  
+  out <- list(Year = sim.year, Species = group, ObsBio = Observed, TotCatch = Catch, Fmort = Catch / Observed)
+  
+  return(out)
+} 
+
+# takes output of historical scenario, adds noise, estimates and returns ref pts
+# uses previous functions gendata etc
+conductassess <- function(modhist, groups){
+  
+  modhist <- modhist
+  groups <- groups
+  years <- as.numeric(rownames(modhist$annual_Biomass))
+  
+  input_dat_all <- purrr::map_dfr(groups, GenData, Rsim.output = modhist, sim.year = years, Sigma = 0.2)
+  
+  sp_priors <- input_dat_all |> 
+    dplyr::group_by(Species) |> 
+    dplyr::summarise(r = max(TotCatch/ObsBio),
+                     msy = max(TotCatch))
+  
+  
+  for(sp in groups){
+    
+    input_dat <- input_dat_all |>
+      dplyr::filter(Species==sp) |>
+      dplyr::mutate(cv=0.2) 
+    
+    #prepare the data for the assessment call
+    sp_data <- new("Data") #need to figure out how to access this without loading whole SAMtool namespace, need help with S4.
+    
+    sp_data@Ind = matrix(input_dat$ObsBio, nrow = 1)
+    sp_data@Cat = matrix(input_dat$TotCatch, nrow = 1)
+    sp_data@CV_Ind = matrix(input_dat$cv, nrow = 1)
+    
+    #defaults from original code
+    fixdep = TRUE
+    depinit = 0.4
+    
+    #fit the production model
+    # if (type == "Fox") model_fit <- SAMtool::SP_Fox(Data = sp_data,
+    #                                                 fix_dep = fixdep,
+    #                                                 start = list(dep = depinit))
+    # 
+    # if (type == "Schaefer") model_fit <- SAMtool::SP(Data = sp_data,
+    #                                                  fix_dep = fixdep,
+    #                                                  start = list(dep = depinit,
+    #                                                               n=2,
+    #                                                               q=1))
+    # #prior = list(r = c(0.2, 0.10),
+    # #              MSY = c(50000, 0.2)))
+    # if (type == "PT") model_fit <- SAMtool::SP(Data = sp_data,
+    #                                            fix_dep = fixdep,
+    #                                            fix_n = FALSE, 
+    #                                            start = list(dep = depinit,
+    #                                                         n=2))
+    
+    if (type == "State-Space") model_fit <- SAMtool::SP_SS(Data = sp_data,
+                                                           fix_dep = fixdep,
+                                                           fix_n = TRUE, 
+                                                           fix_sigma = TRUE,
+                                                           fix_tau = TRUE,
+                                                           start = list(dep = depinit,
+                                                                        n=2, q=1),
+                                                           #prior = list(r = c(0.4,0.2), MSY = c(82000,0.2)))
+                                                           prior = list(r = c(as.numeric(sp_priors$r[sp_priors$Species==sp]), 0.2),
+                                                                        MSY = c(as.numeric(sp_priors$msy[sp_priors$Species==sp]), 0.2)))
+    #return the results
+    return(model_fit)
+  }
+  
+}
+
+mafmc <- c("AtlMackerel",
+           "BlackSeaBass",
+           "Bluefish",
+           "Butterfish",
+           #"Goosefish",
+           "Illex",
+           "Loligo",
+           "Scup",
+           "SpinyDogfish",
+           "SummerFlounder",
+           "SurfClam",
+           "OceanQuahog")
+
+# runmse function uses simhistory and reference points plus MAFMC risk policy
+# saves biomass by species and species catch by gear output
+runmse <- function(){
+  
+}
+
+# original sample ecosense code
+ecos_sp <- as.list(rep(NA,length(KEPT))) # lists for simulated ecosystems
+k <- 0  # counter for simulated ecosystems
+for (i in KEPT) {
+  MAB_scene$start_state$Biomass <- parlist[[i]]$B_BaseRef # set the starting Biomass to the generated values
+  MABsense <- MAB_scene # set up the scenario object
+  MABsense <- Rpath::adjust.fishing(MABsense, "ForcedFRate", group=this_species, sim.year=51:100, value=2) # perturb pollock FRate
+  MABsense$params <- parlist[[i]] # set the params in the scenario object equal to the generated params.
+  MABsense$BURN_YEARS <- -1 # no burn-in period
+  k <- k + 1 # set the number for the simulated ecosystem
+  ecos_sp[[k]] <- Rpath::rsim.run(MABsense,method='AB') # run rsim.run on the generated system
+  print(c("Ecosystem no.", k, "out of", nkept)) # progress output to console
+}
+
+```
 
 Optional additions (would be good to do at least one of these because fishing alone does not drive dynamics of many stocks)
 
