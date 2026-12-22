@@ -265,10 +265,10 @@ setforcing <- function(mod, modparams, years, option){
 #test
 MAB.hist1 <- setforcing(MAB.rpath, MAB.rpath.params, years = 1983:2022, option = 1)
 
-
+# This function generates data (unbiased generally) for the biological groups 
+#and returns the appropriate object
+# modified from original MSE test code
 GenData <- function(Rsim.output, group, sim.year, Sigma = 0.3, bias = 1, freq = 1){
-  # This routine generates data (unbiased generally) for the biological groups 
-  #and returns the appropriate object
   
   node     <- Rpath::extract.node(Rsim.output, group)
   TrueBio  <- node$AnnualBiomass[which(names(node$AnnualBiomass) == sim.year)]
@@ -286,7 +286,8 @@ GenData <- function(Rsim.output, group, sim.year, Sigma = 0.3, bias = 1, freq = 
 } 
 
 # takes output of historical scenario, adds noise, estimates and returns ref pts
-# uses previous functions gendata etc
+# uses modified function gendata
+# and uses SAMtools state space surplus production model
 conductassess <- function(modhist, groups){
   
   modhist <- modhist
@@ -297,9 +298,10 @@ conductassess <- function(modhist, groups){
   
   sp_priors <- input_dat_all |> 
     dplyr::group_by(Species) |> 
-    dplyr::summarise(r = max(TotCatch/ObsBio),
-                     msy = max(TotCatch))
+    dplyr::summarise(r = max(TotCatch/ObsBio),  #check these prior assumptions
+                     msy = max(TotCatch))       #check these prior assumptions
   
+  refpts <- data.frame()
   
   for(sp in groups){
     
@@ -308,17 +310,19 @@ conductassess <- function(modhist, groups){
       dplyr::mutate(cv=0.2) 
     
     #prepare the data for the assessment call
-    sp_data <- new("Data") #need to figure out how to access this without loading whole SAMtool namespace, need help with S4.
+    sp_data <- new("Data") 
     
     sp_data@Ind = matrix(input_dat$ObsBio, nrow = 1)
     sp_data@Cat = matrix(input_dat$TotCatch, nrow = 1)
     sp_data@CV_Ind = matrix(input_dat$cv, nrow = 1)
+    sp_data@Year = matrix(input_dat$Year, nrow = 1)
+    sp_data@Name = unique(input_dat$Species)
     
     #defaults from original code
     fixdep = TRUE
     depinit = 0.4
     
-    #fit the production model
+    #fit the production model--just using state space
     # if (type == "Fox") model_fit <- SAMtool::SP_Fox(Data = sp_data,
     #                                                 fix_dep = fixdep,
     #                                                 start = list(dep = depinit))
@@ -335,20 +339,35 @@ conductassess <- function(modhist, groups){
     #                                            fix_n = FALSE, 
     #                                            start = list(dep = depinit,
     #                                                         n=2))
+    #
+    #if (type == "State-Space") 
     
-    if (type == "State-Space") model_fit <- SAMtool::SP_SS(Data = sp_data,
-                                                           fix_dep = fixdep,
-                                                           fix_n = TRUE, 
-                                                           fix_sigma = TRUE,
-                                                           fix_tau = TRUE,
-                                                           start = list(dep = depinit,
-                                                                        n=2, q=1),
-                                                           #prior = list(r = c(0.4,0.2), MSY = c(82000,0.2)))
-                                                           prior = list(r = c(as.numeric(sp_priors$r[sp_priors$Species==sp]), 0.2),
-                                                                        MSY = c(as.numeric(sp_priors$msy[sp_priors$Species==sp]), 0.2)))
+    model_fit <- SAMtool::SP_SS(Data = sp_data,
+                                fix_dep = fixdep,
+                                fix_n = TRUE, 
+                                fix_sigma = TRUE,
+                                fix_tau = TRUE,
+                                start = list(dep = depinit,
+                                             n=2, q=1),
+                                #prior = list(r = c(0.4,0.2), MSY = c(82000,0.2)))
+                                prior = list(r = c(as.numeric(sp_priors$r[sp_priors$Species==sp]), 0.2),
+                                             MSY = c(as.numeric(sp_priors$msy[sp_priors$Species==sp]), 0.2)))
     #return the results
-    return(model_fit)
+    # full SS model object
+    saveRDS(model_fit, here::here(paste0("MSE/SSassess/model_fit_", sp, ".rds")))
+    
+    # reference points
+    spprefpts <- data.frame(Species = sp,
+                            conv = model_fit@conv,
+                            Fmsy = model_fit@FMSY,
+                            Bmsy = model_fit@BMSY)
+    
+    
+    refpts <- rbind(refpts, spprefpts)
+    
   }
+  
+  return(refpts)
   
 }
 
@@ -364,6 +383,17 @@ mafmc <- c("AtlMackerel",
            "SummerFlounder",
            "SurfClam",
            "OceanQuahog")
+
+#test
+MABrefpts <- conductassess(MAB.hist1, mafmc)
+
+# plot an individual assessment in a random temp file
+#SAMtool::plot(readRDS(here::here("MSE/SSassess/model_fit_OceanQuahog.rds")))
+
+# plot an individual assessment where you can find it
+#SAMtool::plot(readRDS(here::here("MSE/SSassess/model_fit_OceanQuahog.rds")),
+#              dir = here::here("MSE/SSassess"),
+#              filename = paste0("report_", x@Model, )) wont work, add name 
 
 # runmse function uses simhistory and reference points plus MAFMC risk policy
 # saves biomass by species and species catch by gear output
