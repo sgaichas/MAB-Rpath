@@ -472,9 +472,84 @@ control <- function(estimated.biomass, control.pars, Species, Bsus=NULL) {
 
 # runmse function uses simhistory and reference points plus MAFMC risk policy
 # saves biomass by species and species catch by gear output
-runmse <- function(){
+runmse <- function(mod, modparams, histyrs, option, nprojyrs, control.pars, Species = NULL, Bsus=NULL){
+  
+  mafmc <- c("AtlMackerel",
+           "BlackSeaBass",
+           "Bluefish",
+           "Butterfish",
+           #"Goosefish",
+           "Illex",
+           "Loligo",
+           "Scup",
+           "SpinyDogfish",
+           "SummerFlounder",
+           "SurfClam",
+           "OceanQuahog") 
+  
+  if(is.null(Species)) Species <- mafmc
+  
+  # full run of histscene years plus projyrs
+  fullyrs <- histyrs[1]:histyrs[length(histyrs)]+nprojyrs
+    
+  #Create initial scenario with space for the full MSE run
+  msescene <- Rpath::rsim.scenario(mod, modparams, years = fullyrs)
+  
+  #Apply the historical fishing conditions 
+  msescene <- setforcing(mod, modparams, histyrs, option)
+  
+  #Run through historical conditions
+  mserun <- Rpath::rsim.run(msescene, method = 'AB', histyrs) # add method?
+  
+  set.seed(1234)
+
+  msefull <- data.table::copy(mserun)
+  
+  msestartyr <- histyrs[length(histyrs)]+1
+  mseendyr <- histyrs[length(histyrs)]+nprojyrs
+  
+  for(iyear in msestartyr:mseendyr){
+    
+    msefull <- Rpath::rsim.step(msescene, msefull, method = 'AB', iyear) #
+    
+    #New observations for all mafmc stocks
+    newdat <- purrr::map(mafmc, GenData, Rsim.output = MAB.full, sim.year = iyear, Sigma = 0.2)
+    
+    #New "assessment" based on observed bio
+    index.mafmc <- purrr::map_dfr(newdat,
+                                  ~ .x[c("ObsBio")]) |>
+      dplyr::mutate(Species = mafmc)
+    
+    #Ref pts
+    Fofl.mafmc <- data.frame(Species = control.pars$Species,
+                             Fofl = control.pars$Fofl)
+    
+    #Calc TAC
+    TAC.mafmc <- merge(index.mafmc, Fofl.mafmc) |>
+      dplyr::mutate(ABCscal = control(ObsBio, control.pars, Species),
+                    TAC = ABCscal*Fofl*ObsBio,
+                    Year = iyear)
+    
+    # save TAC for comparison to catches
+    TACyrs <- rbind(TACyrs, TAC.mafmc)
+    
+    # drive with total catch = TAC
+    for(sp in Species){
+      
+      msescene <- Rpath::adjust.fishing(mod.scene, parameter = 'ForcedCatch', group = sp,
+                                         sim.year = iyear + 1, 
+                                         value = TAC.mafmc$TAC[TAC.mafmc$Species == sp])
+    }
+    
+  }
+  
+  return(msefull)
   
 }
+
+#test
+MAB.hcrtest <- runmse(MAB.rpath, MAB.rpath.params, histyrs = 1983:2022, option = 1,
+                     nprojyrs = 20, control.pars = control.pars)
 
 # original sample ecosense code
 ecos_sp <- as.list(rep(NA,length(KEPT))) # lists for simulated ecosystems
