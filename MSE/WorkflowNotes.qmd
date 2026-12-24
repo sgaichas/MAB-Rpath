@@ -254,9 +254,10 @@ setforcing <- function(mod, modparams, years, option){
                                                    rep(effmod, yrshigherfish)))
     }
     
-    mod.run <- Rpath::rsim.run(mod.scene, years = years)
+    # dont run it just return the scenario
+    #mod.run <- Rpath::rsim.run(mod.scene, years = years)
     
-    return(mod.run)
+    return(mod.scene)
   }
   
   
@@ -264,6 +265,10 @@ setforcing <- function(mod, modparams, years, option){
 
 #test
 MAB.hist1 <- setforcing(MAB.rpath, MAB.rpath.params, years = 1983:2022, option = 1)
+
+
+MAB.hist1run <- Rpath::rsim.run(MAB.hist1, years = 1983:2022)
+
 
 # This function generates data (unbiased generally) for the biological groups 
 #and returns the appropriate object
@@ -385,15 +390,85 @@ mafmc <- c("AtlMackerel",
            "OceanQuahog")
 
 #test
-MABrefpts <- conductassess(MAB.hist1, mafmc)
+MABrefpts <- conductassess(MAB.hist1run, mafmc)
 
 # plot an individual assessment in a random temp file
 #SAMtool::plot(readRDS(here::here("MSE/SSassess/model_fit_OceanQuahog.rds")))
 
-# plot an individual assessment where you can find it
-#SAMtool::plot(readRDS(here::here("MSE/SSassess/model_fit_OceanQuahog.rds")),
-#              dir = here::here("MSE/SSassess"),
-#              filename = paste0("report_", x@Model, )) wont work, add name 
+# plot in a directory you name, one more step
+#sfmod <- readRDS(here::here("MSE/SSassess/model_fit_SummerFlounder.rds"))
+#SAMtool::plot(sfmod, dir = here::here("MSE/SSassess/"), filename = paste0("report_SP_SS_", sfmod@Name))
+
+# set up the control rule parameters
+SS.OFLCV <- data.frame(Species = c("SummerFlounder", "Scup", "Butterfish", "Illex", "Loligo",
+                                   "Bluefish", "BlackSeaBass", "AtlMackerel", "SpinyDogfish",
+                                   "SurfClam", "OceanQuahog"),
+                       OFLCV = c(0.60, 1.00, 1.50, 1.50, 1.50,
+                                 1.00, 1.00, 1.00, 1.50, 
+                                 1.00, 1.00))
+
+control.pars <- list()
+
+control.pars$Species <- MABrefpts$Species # FOFL 
+
+control.pars$Fofl <- MABrefpts$Fmsy
+
+control.pars$OFLCV <- MABrefpts$OFLCV # FOFL 
+
+control.pars$pstar1 <- 0.49
+control.pars$pstar2 <- 0.45
+control.pars$pstar3 <- 0.0
+
+control.pars$B1 <- 1.5*MABrefpts$BMSY
+control.pars$B2 <- 1.0*MABrefpts$BMSY
+control.pars$B3 <- 0.1*MABrefpts$BMSY
+
+control.pars$B4 <- 0.5*MABrefpts$BMSY # not used in HCR but in status determination
+
+#MAFMC ABC HCR  
+# This returns the ABC proportion of OFL rather than adjust the exploitation rate
+# The calc in the MSE loop below is the returned harv*index so calc the ABC scalar here and apply it with Fofl in the loop
+# Then we have Fofl*index = OFL * ABC scalar = ABC
+
+# for risk policy suspension, add a Bsus where ABCscal = 1 (ABC=OFL)
+# the argument can be a multiple of Bmsy; e.g. Bsus = control.pars$B2*1.5 would be 1.5Bmsy
+
+control <- function(estimated.biomass, control.pars, Species, Bsus=NULL) {
+  
+  pstar1 <- control.pars$pstar1 
+  pstar2 <- control.pars$pstar2 
+  pstar3 <- control.pars$pstar3 
+  
+  Fofl <- control.pars$Fofl[control.pars$Species==Species] #not needed here
+  
+  OFLCV <- control.pars$OFLCV[control.pars$Species==Species]
+  
+  B4 <- control.pars$B4[control.pars$Species==Species]
+  
+  B3 <- control.pars$B3[control.pars$Species==Species]
+  B2 <- control.pars$B2[control.pars$Species==Species]
+  B1 <- control.pars$B1[control.pars$Species==Species]
+  
+  H1 <- qlnorm(pstar1, log(1), log(OFLCV + 1))
+  H2 <- qlnorm((estimated.biomass-B2)*((pstar1-pstar2)/(B1-B2))+pstar2, log(1), log(OFLCV + 1))
+  H3 <- qlnorm((estimated.biomass-B3)*((pstar2-pstar3)/(B2-B3)), log(1), log(OFLCV + 1))
+  H4 <- qlnorm(pstar3, log(1), log(OFLCV + 1))
+  
+  
+  ABCscal <- ifelse(estimated.biomass >= B1, H1,
+                    ifelse(estimated.biomass < B1 & estimated.biomass >= B2, H2,
+                           ifelse(estimated.biomass < B2 & estimated.biomass >= B3, H3,
+                                  ifelse(estimated.biomass < B3, H4, 0
+                                  ))))
+  
+  if(!is.null(Bsus)){
+    if(estimated.biomass >= Bsus) ABCscal = 1.0
+  }
+  
+  return(ABCscal)
+}
+
+  
 
 # runmse function uses simhistory and reference points plus MAFMC risk policy
 # saves biomass by species and species catch by gear output
